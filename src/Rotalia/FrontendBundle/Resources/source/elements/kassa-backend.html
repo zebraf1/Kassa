@@ -180,10 +180,22 @@
                     password: password,
                     rememberMe: rememberMe,
                 }));
+                // Covers the session check that follows too: beyond the login's own messages, the
+                // user just sees that the login failed (_checkError).
+                this._loggingIn = true;
+                const done = function () {
+                    this._loggingIn = false;
+                }.bind(this);
                 return this.$.authenticationPost.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this.fire('kassa-message-success', response.data);
                     return this.doAuthenticationGet();
-                }.bind(this));
+                }.bind(this)).then(function (headers) {
+                    done();
+                    return headers;
+                }, function (error) {
+                    done();
+                    throw error;
+                });
             },
             doLogout: function () {
                 return this.$.authenticationDelete.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
@@ -653,17 +665,34 @@
             _checkError: function (event) {
                 event.stopPropagation();
 
-                let response;
-                if (event.detail.request.xhr.response) {
-                    if (event.detail.request.xhr.response.status === 'fail' || event.detail.request.xhr.response.status === 'error') {
-                        response = event.detail.request.xhr.response;
-                    } else {
-                        response = {message: 'Vigane vastus serverilt'};
-                    }
+                const xhr = event.detail.request.xhr;
+                const response = xhr.response;
+                // The full answer (exception text, debug trace) is for whoever opens the console,
+                // never for the toast.
+                console.error('Kassa API error', xhr.status, event.detail.request.url, response);
+
+                let message;
+                let data;
+                if (this._loggingIn) {
+                    // The login's own answers ("Vale kasutaja/parool") are meant for the user;
+                    // anything else that breaks while logging in is not.
+                    message = response && response.status === 'fail' && xhr.status < 500
+                        ? response.message
+                        : 'Sisse logimine ebaõnnestus';
+                } else if (xhr.status >= 500) {
+                    message = 'Tekkis tehniline viga. Proovi hiljem uuesti.';
+                } else if (!response) {
+                    message = 'Ei saanud vastust serverilt';
+                } else if (response.status === 'fail') {
+                    // Validation failures: field-level details are meant for the user.
+                    message = response.message;
+                    data = response.data;
+                } else if (response.status === 'error') {
+                    message = response.message;
                 } else {
-                    response = {message: 'Ei saanud vastust serverilt'};
+                    message = 'Vigane vastus serverilt';
                 }
-                this.fire('kassa-message-error', {message: response.message, data: response.data});
+                this.fire('kassa-message-error', {message: message, data: data});
             },
             _formatBody: function (body, inner) {
                 if (inner === undefined) {

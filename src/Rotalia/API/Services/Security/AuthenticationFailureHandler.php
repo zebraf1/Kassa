@@ -15,6 +15,8 @@ use Symfony\Component\Security\Http\Authentication\AuthenticationFailureHandlerI
 #[AsEventListener(event: AuthenticationEvent::class, method: 'onAuthenticationFailure')]
 class AuthenticationFailureHandler implements AuthenticationFailureHandlerInterface
 {
+    public const MESSAGE = 'Sisse logimine ebaõnnestus';
+
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
         if ($exception instanceof UserNotFoundException) {
@@ -24,6 +26,8 @@ class AuthenticationFailureHandler implements AuthenticationFailureHandlerInterf
             return JSendResponse::createFail('Vale kasutaja/parool', Response::HTTP_UNAUTHORIZED);
         }
 
-        return JSendResponse::createFail('Logimine ebaõnnestus. '.$exception->getMessage(), Response::HTTP_UNAUTHORIZED);
+        // Anything else (e.g. an account without a member) gets a plain message; the reason is
+        // for the browser console, never the raw exception text.
+        return JSendResponse::createFail(self::MESSAGE, Response::HTTP_UNAUTHORIZED, ['reason' => $exception->getMessageKey()]);
     }
 }

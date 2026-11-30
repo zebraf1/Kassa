@@ -8,6 +8,7 @@ use Hautelook\AliceBundle\PhpUnit\RefreshDatabaseTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Rotalia\API\Controller\AuthenticationController;
 use Rotalia\API\Services\Security\AuthenticationFailureHandler;
+use Rotalia\API\Services\Security\MemberUserChecker;
 use Rotalia\API\Services\Security\UserLastLoginUpdater;
 use App\Component\HttpFoundation\JSendResponse;
 use Symfony\Component\BrowserKit\Cookie;
@@ -17,6 +18,7 @@ use Tests\Helpers\EntityManagerAwareTestCase;
 
 #[CoversClass(AuthenticationController::class)]
 #[CoversClass(AuthenticationFailureHandler::class)]
+#[CoversClass(MemberUserChecker::class)]
 #[CoversClass(UserLastLoginUpdater::class)]
 class AuthenticationControllerTest extends ControllerTestCase
 {
@@ -104,6 +106,35 @@ class AuthenticationControllerTest extends ControllerTestCase
             'message' => 'Vale kasutaja/parool',
             'status' => JSendResponse::JSEND_STATUS_FAIL,
         ]);
+    }
+
+    public function testJsonLoginRefusedWhenMemberIsMissing(): void
+    {
+        // An account whose member row is gone - legacy data the old intranet left behind.
+        $connection = $this->entityManager->getConnection();
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+        $connection->executeStatement(
+            "INSERT INTO users (username, password, plugin, liikmed_id, lastlogin, jutukas_lastaccess)
+             VALUES ('orphan', 'test123', 'plain', 999999, '2015-01-01 00:00:00', 0)"
+        );
+        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+
+        self::$client->jsonRequest('POST', '/api/authentication', [
+            'username' => 'orphan',
+            'password' => 'test123',
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+        $this->assertResponseEqualsJsonPath([
+            'message' => AuthenticationFailureHandler::MESSAGE,
+            'status' => JSendResponse::JSEND_STATUS_FAIL,
+            'data' => ['reason' => MemberUserChecker::REASON_NO_MEMBER],
+        ]);
+
+        // Refused, not half logged in: the session check sees nobody.
+        self::$client->request('GET', '/api/authentication');
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        $this->assertResponseEqualsJsonPath(null, 'data.member');
     }
 
     public function testLogoutSuccess(): void
