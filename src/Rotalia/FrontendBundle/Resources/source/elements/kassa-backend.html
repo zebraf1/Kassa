@@ -4,73 +4,77 @@
 <link rel="import" href="kassa-behavior.html">
 
 <dom-module id="kassa-backend">
-	<template>
-		<!-- Authentication -->
-		<iron-ajax id="authenticationDelete" handle-as="json" url='[[_computeURL("authentication")]]' method="DELETE"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="authenticationGet" handle-as="json" url='[[_computeURL("authentication")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="authenticationPost" handle-as="json" url='[[_computeURL("authentication")]]' method="POST"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- Settings -->
-		<iron-ajax id="settingsGet" handle-as="json" url='[[_computeURL("settings")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- Members -->
-		<iron-ajax id="membersGet" handle-as="json" url='[[_computeURL("members")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- Products -->
-		<iron-ajax id="productsGet" handle-as="json" url='[[_computeURL("products")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="productsPost" handle-as="json" url='[[_computeURL("products")]]' method="POST"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="productsPatch" handle-as="json" url='[[_computeURL("products", _id)]]' method="PATCH"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- ProductGroups -->
-		<iron-ajax id="productGroupsGet" handle-as="json" url='[[_computeURL("productGroups")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="productGroupsPost" handle-as="json" url='[[_computeURL("productGroups")]]' method="POST"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="productGroupsPatch" handle-as="json" url='[[_computeURL("productGroups", _id)]]' method="PATCH"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- PointOfSales -->
-		<iron-ajax id="pointOfSalesGet" handle-as="json" url='[[_computeURL("pointOfSales")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="pointOfSalesPost" handle-as="json" url='[[_computeURL("pointOfSales")]]' method="POST"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="pointOfSalesPatch" handle-as="json" url='[[_computeURL("pointOfSales", _id)]]' method="PATCH"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="pointOfSalesDelete" handle-as="json" url='[[_computeURL("pointOfSales", _id)]]' method="DELETE"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- Purchase -->
-		<iron-ajax id="purchasesGet" handle-as="json" url='[[_computeURL("purchase")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="purchasePost" handle-as="json" url='[[_computeURL("purchase", "credit")]]' method="POST"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- Report -->
-		<iron-ajax id="reportGet" handle-as="json" url='[[_computeURL("reports", _id)]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="reportsPost" handle-as="json" url='[[_computeURL("reports")]]' method="POST"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- Transfers -->
-		<iron-ajax id="transfersGet" handle-as="json" url='[[_computeURL("transfers")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="transfersPost" handle-as="json" url='[[_computeURL("transfers")]]' method="POST"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- Credit Nettings -->
-		<iron-ajax id="creditNettingsGet" handle-as="json" url='[[_computeURL("creditNettings")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="creditNettingsPatch" handle-as="json" url='[[_computeURL("creditNettings", _id)]]' method="PATCH"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- Status credit limit -->
-		<iron-ajax id="statusCreditLimitsGet" handle-as="json" url='[[_computeURL("statusCreditLimits")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<iron-ajax id="statusCreditLimitsPatch" handle-as="json" url='[[_computeURL("statusCreditLimits", _id)]]' method="PATCH"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-		<!-- Economy report -->
-		<iron-ajax id="economyReportGet" handle-as="json" url='[[_computeURL("economyReport")]]' method="GET"
-		           content-type="application/x-www-form-urlencoded"></iron-ajax>
-	</template>
-	<script>
+    <template>
+        <!-- Authentication -->
+        <iron-ajax id="authenticationDelete" handle-as="json" url='[[_computeURL("authentication")]]' method="DELETE"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="authenticationGet" handle-as="json" url='[[_computeURL("authentication")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="authenticationPost" handle-as="json" url='[[_computeURL("authentication")]]' method="POST"
+                   content-type="application/json"></iron-ajax>
+        <!-- Settings -->
+        <iron-ajax id="settingsGet" handle-as="json" url='[[_computeURL("settings")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- Members -->
+        <iron-ajax id="membersGet" handle-as="json" url='[[_computeURL("members")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- Products -->
+        <iron-ajax id="productsGet" handle-as="json" url='[[_computeURL("products")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="productsPost" handle-as="json" url='[[_computeURL("products")]]' method="POST"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="productsPatch" handle-as="json" url='[[_computeURL("products", _id)]]' method="PATCH"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- ProductGroups -->
+        <iron-ajax id="productGroupsGet" handle-as="json" url='[[_computeURL("productGroups")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="productGroupsPost" handle-as="json" url='[[_computeURL("productGroups")]]' method="POST"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="productGroupsPatch" handle-as="json" url='[[_computeURL("productGroups", _id)]]' method="PATCH"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="productsResetSeq" handle-as="json" url='[[_computeURL("products/resetSeq")]]' method="POST"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="productGroupsResetSeq" handle-as="json" url='[[_computeURL("productGroups/resetSeq")]]' method="POST"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- PointOfSales -->
+        <iron-ajax id="pointOfSalesGet" handle-as="json" url='[[_computeURL("pointOfSales")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="pointOfSalesPost" handle-as="json" url='[[_computeURL("pointOfSales")]]' method="POST"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="pointOfSalesPatch" handle-as="json" url='[[_computeURL("pointOfSales", _id)]]' method="PATCH"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="pointOfSalesDelete" handle-as="json" url='[[_computeURL("pointOfSales", _id)]]' method="DELETE"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- Purchase -->
+        <iron-ajax id="purchasesGet" handle-as="json" url='[[_computeURL("purchase")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="purchasePost" handle-as="json" url='[[_computeURL("purchase", "credit")]]' method="POST"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- Report -->
+        <iron-ajax id="reportGet" handle-as="json" url='[[_computeURL("reports", _id)]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="reportsPost" handle-as="json" url='[[_computeURL("reports")]]' method="POST"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- Transfers -->
+        <iron-ajax id="transfersGet" handle-as="json" url='[[_computeURL("transfers")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="transfersPost" handle-as="json" url='[[_computeURL("transfers")]]' method="POST"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- Credit Nettings -->
+        <iron-ajax id="creditNettingsGet" handle-as="json" url='[[_computeURL("creditNettings")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="creditNettingsPatch" handle-as="json" url='[[_computeURL("creditNettings", _id)]]' method="PATCH"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- Status credit limit -->
+        <iron-ajax id="statusCreditLimitsGet" handle-as="json" url='[[_computeURL("statusCreditLimits")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <iron-ajax id="statusCreditLimitsPatch" handle-as="json" url='[[_computeURL("statusCreditLimits", _id)]]' method="PATCH"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+        <!-- Economy report -->
+        <iron-ajax id="economyReportGet" handle-as="json" url='[[_computeURL("economyReport")]]' method="GET"
+                   content-type="application/x-www-form-urlencoded"></iron-ajax>
+    </template>
+    <script>
         Polymer({
             is: 'kassa-backend',
             properties: {
@@ -83,17 +87,12 @@
                     notify: true,
                     readOnly: true
                 },
-                csrfToken: {
+                pointOfSaleId: {
                     type: String,
                     notify: true,
                     readOnly: true
                 },
-                pointOfSaleId: {
-                    type: String,
-	                notify: true,
-	                readOnly: true
-                },
-	            /* Members */
+                /* Members */
                 members: {
                     type: Array,
                     notify: true,
@@ -129,36 +128,36 @@
                     notify: true,
                     readOnly: true
                 },
-	            updates: {
+                updates: {
                     type: Object,
                     notify: true,
                     readOnly: true
                 },
-	            reports: {
+                reports: {
                     type: Array,
-		            notify: true,
-		            readOnly: true
-	            },
-	            /* Transactions */
+                    notify: true,
+                    readOnly: true
+                },
+                /* Transactions */
                 transfers: {
                     type: Array,
                     notify: true,
                     readOnly: true
-	            },
-	            /* CreditNettings */
-	            creditNettings: {
+                },
+                /* CreditNettings */
+                creditNettings: {
                     type: Array,
                     notify: true,
                     readOnly: true
-	            },
-	            /* Purchases */
-	            purchases: {
-	                type: Array,
-		            notify: true,
-		            readOnly: true
-	            },
-	            /* Status credit limits */
-	            creditLimits: {
+                },
+                /* Purchases */
+                purchases: {
+                    type: Array,
+                    notify: true,
+                    readOnly: true
+                },
+                /* Status credit limits */
+                creditLimits: {
                     type: Array,
                     notify: true,
                     readOnly: true
@@ -180,29 +179,35 @@
                     username: username,
                     password: password,
                     rememberMe: rememberMe,
-                    csrfToken: this.csrfToken
                 }));
-                return this.$.authenticationPost.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                // Covers the session check that follows too: beyond the login's own messages, the
+                // user just sees that the login failed (_checkError).
+                this._loggingIn = true;
+                const done = function () {
+                    this._loggingIn = false;
+                }.bind(this);
+                return this.$.authenticationPost.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this.fire('kassa-message-success', response.data);
                     return this.doAuthenticationGet();
-                }.bind(this));
+                }.bind(this)).then(function (headers) {
+                    done();
+                    return headers;
+                }, function (error) {
+                    done();
+                    throw error;
+                });
             },
             doLogout: function () {
-                return this.$.authenticationDelete.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.authenticationDelete.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this.fire('kassa-message-success', response.data);
-                    this._setCsrfToken(null);
                     this._setMember(null);
                     this._setSettings(null);
                 }.bind(this));
             },
             doAuthenticationGet: function () {
-                return this.$.authenticationGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
-                    if (response.data.csrfToken) {
-                        this._setCsrfToken(response.data.csrfToken);
-                        this._setMember(null);
-                    } else {
-                        this._setCsrfToken(null);
-                        this._setMember(response.data.member);
+                return this.$.authenticationGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
+                    this._setMember(response.data.member);
+                    if (response.data.member) {
                         this.doSettingsGet();
                     }
                     this._setPointOfSaleId(response.data.pointOfSaleId);
@@ -212,33 +217,37 @@
             },
             /* Settings */
             doSettingsGet: function () {
-                return this.$.settingsGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.settingsGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setSettings(response.data);
 
                     return response
                 }.bind(this));
             },
-	        /* Members */
-	        doMembersGet: function (conventId, isActive) {
+            /* Members */
+            doMembersGet: function (conventId, isActive) {
                 this.$.membersGet.set('params', this._formatBody({
-	                conventId: conventId,
-	                isActive: isActive,
-	                limit: 0
+                    conventId: conventId,
+                    isActive: isActive,
+                    limit: 0
                 }));
-                return this.$.membersGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.membersGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setMembers(response.data.members);
 
                     return response.headers;
                 }.bind(this));
             },
             /* Products */
-            doProductsGet: function (conventId, isActive, resourceType) {
-                this.$.productsGet.set('params', this._formatBody({
-	                conventId: conventId,
-	                active: isActive,
+            doProductsGet: function (conventId, isActive, resourceType, limit) {
+                var params = {
+                    conventId: conventId,
+                    active: isActive,
                     resourceType: resourceType
-                }));
-                return this.$.productsGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                };
+                if (limit) {
+                    params.limit = limit;
+                }
+                this.$.productsGet.set('params', this._formatBody(params));
+                return this.$.productsGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setProducts(response.data.products);
 
                     return response.headers;
@@ -246,21 +255,21 @@
             },
             doProductsPost: function (conventId, productType) {
                 this.$.productsPost.set('body', this._formatBody({
-		                conventId: conventId,
-	                    ProductType: productType
+                    conventId: conventId,
+                    product: productType,
                 }));
-                return this.$.productsPost.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.productsPost.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this.push('products', response.data.product);
                     this.fire('kassa-message-success', 'Toode edukalt lisatud');
                 }.bind(this));
             },
             doProductsPatch: function (conventId, productId, productType) {
                 this.$.productsPatch.set('body', this._formatBody({
-	                conventId: conventId,
-	                ProductType: productType
+                    conventId: conventId,
+                    product: productType
                 }));
                 this.set('_id', productId);
-                return this.$.productsPatch.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.productsPatch.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     if (this._updateItems('products', this.products, response.data.product)) {
                         this.fire('kassa-message-success', 'Toode edukalt muudetud');
                     }
@@ -268,62 +277,75 @@
             },
             /* ProductGroups */
             doProductGroupsGet: function () {
-                return this.$.productGroupsGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.productGroupsGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setProductGroups(response.data.productGroups);
 
                     return response.headers;
                 }.bind(this));
             },
-            doProductGroupsPost: function (ProductGroupType) {
+            doProductGroupsPost: function (productGroup) {
                 this.$.productGroupsPost.set('body', this._formatBody({
-	                ProductGroupType: ProductGroupType
+                    productGroup: productGroup
                 }));
-                return this.$.productGroupsPost.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.productGroupsPost.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this.push('productGroups', response.data.productGroup);
                     this.fire('kassa-message-success', 'Tootegrupp edukalt lisatud');
                 }.bind(this));
             },
-            doProductGroupsPatch: function (productGroupId, ProductGroupType) {
+            doProductGroupsPatch: function (productGroupId, productGroup) {
                 this.$.productGroupsPatch.set('body', this._formatBody({
-	                ProductGroupType: ProductGroupType
+                    productGroup: productGroup
                 }));
                 this.set('_id', productGroupId);
-                return this.$.productGroupsPatch.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.productGroupsPatch.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._updateItems('productGroups', this.productGroups, response.data.productGroup);
                     this.fire('kassa-message-success', 'Tootegrupp edukalt muudetud');
                 }.bind(this));
             },
+            doProductsResetSeq: function (conventId) {
+                this.$.productsResetSeq.set('body', this._formatBody({
+                    conventId: conventId
+                }));
+                return this.$.productsResetSeq.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function () {
+                    this.fire('kassa-message-success', 'Toodete järjekord lähtestatud');
+                }.bind(this));
+            },
+            doProductGroupsResetSeq: function () {
+                return this.$.productGroupsResetSeq.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function () {
+                    this.fire('kassa-message-success', 'Tootegruppide järjekord lähtestatud');
+                }.bind(this));
+            },
             /* PointOfSales */
             doPointOfSalesGet: function () {
-                return this.$.pointOfSalesGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.pointOfSalesGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setPointOfSales(response.data.pointOfSales);
 
                     return response.headers;
                 }.bind(this));
             },
-            doPointOfSalesPost: function (conventId, PointOfSaleType) {
+            doPointOfSalesPost: function (conventId, pointOfSaleType) {
                 this.$.pointOfSalesPost.set('body', this._formatBody({
                     conventId: conventId,
-                    PointOfSaleType: PointOfSaleType
+                    pointOfSale: pointOfSaleType
                 }));
-                return this.$.pointOfSalesPost.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.pointOfSalesPost.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this.push('pointOfSales', response.data.pointOfSale);
                     this.fire('kassa-message-success', 'Müügipunkt edukalt lisatud');
                 }.bind(this));
             },
-            doPointOfSalesPatch: function (pointOfSaleId, PointOfSaleType) {
+            doPointOfSalesPatch: function (pointOfSaleId, pointOfSaleType) {
                 this.$.pointOfSalesPatch.set('body', this._formatBody({
-	                PointOfSaleType: PointOfSaleType
+                    pointOfSale: pointOfSaleType
                 }));
                 this.set('_id', pointOfSaleId);
-                return this.$.pointOfSalesPatch.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.pointOfSalesPatch.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._updateItems('pointOfSales', this.pointOfSales, response.data.pointOfSale);
                     this.fire('kassa-message-success', 'Müügipunkt edukalt muudetud');
                 }.bind(this));
             },
             doPointOfSalesDelete: function (pointOfSaleId) {
                 this.set('_id', pointOfSaleId);
-                return this.$.pointOfSalesDelete.generateRequest().completes.then(this._checkSuccess).then(function () {
+                return this.$.pointOfSalesDelete.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function () {
                     this._deleteItems('pointOfSales', this.pointOfSales, pointOfSaleId);
                     this.fire('kassa-message-success', 'Müügipunkt edukalt kustutatud');
                 }.bind(this));
@@ -338,9 +360,9 @@
                     dateFrom: dateFrom,
                     dateUntil: dateUntil,
                     limit: limit,
-	                offset: offset
+                    offset: offset
                 }));
-                return this.$.purchasesGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.purchasesGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setPurchases(response.data.purchases);
 
                     return response.headers;
@@ -352,14 +374,14 @@
                     memberId: memberId,
                     basket: basket
                 }));
-                return this.$.purchasePost.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.purchasePost.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this.fire('kassa-message-success', 'Ost edukalt sooritatud');
                     if (memberId === this.member.id) {
                         this.set('member.creditBalance', response.data.newCredit);
                     }
                 }.bind(this));
             },
-	        /* Reports */
+            /* Reports */
             doSingleReportGet: function (conventId, reportId, target, reportType) {
                 this.set('_id', reportId);
                 this.$.reportGet.set('params', this._formatBody({
@@ -367,14 +389,14 @@
                     target: target,
                     reportType: reportType
                 }));
-                return this.$.reportGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.reportGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setSingleReport(response.data.report);
                     this._setUpdates(response.data.updates);
 
                     return response.headers;
                 }.bind(this));
             },
-	        doReportsGet: function (conventId, target, reportType, memberName,  dateFrom, dateUntil, limit, offset) {
+            doReportsGet: function (conventId, target, reportType, memberName,  dateFrom, dateUntil, limit, offset) {
                 this.set('_id', null);
                 this.$.reportGet.set('params', this._formatBody({
                     conventId: conventId,
@@ -383,10 +405,10 @@
                     memberName: memberName,
                     dateFrom: dateFrom,
                     dateUntil: dateUntil,
-	                limit: limit,
-	                offset: offset
+                    limit: limit,
+                    offset: offset
                 }));
-                return this.$.reportGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.reportGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setReports(response.data.reports);
 
                     return response.headers;
@@ -397,9 +419,9 @@
                     conventId: conventId,
                     type: 'VERIFICATION',
                     Report: Report,
-	                cashOut: cashOut
+                    cashOut: cashOut
                 }));
-                return this.$.reportsPost.generateRequest().completes.then(this._checkSuccess).then(function () {
+                return this.$.reportsPost.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function () {
                     this.fire('kassa-message-success', 'Aruanne edukalt lisatud');
                 }.bind(this));
             },
@@ -409,61 +431,61 @@
                     type: 'UPDATE',
                     Report: itemType
                 }));
-                return this.$.reportsPost.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.reportsPost.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this.unshift('reports', response.data.report);
                     this.fire('kassa-message-success', 'Tarne edukalt lisatud');
                 }.bind(this));
             },
-	        /* Transfers */
+            /* Transfers */
             doTransfersGet: function (conventId, memberId, memberName, dateFrom, dateUntil, limit, offset) {
                 this.$.transfersGet.set('params', this._formatBody({
                     conventId: conventId,
-	                memberId: memberId,
+                    memberId: memberId,
                     memberName: memberName,
-	                dateFrom: dateFrom,
-	                dateUntil: dateUntil,
+                    dateFrom: dateFrom,
+                    dateUntil: dateUntil,
                     limit: limit,
-	                offset: offset
+                    offset: offset
                 }));
-                return this.$.transfersGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.transfersGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setTransfers(response.data.transfers);
 
                     return response.headers;
                 }.bind(this));
             },
-            doTransfersPost: function (conventId, TransferType) {
+            doTransfersPost: function (conventId, transferType) {
                 this.$.transfersPost.set('body', this._formatBody({
                     conventId: conventId,
-                    TransferType: TransferType
+                    transfer: transferType
                 }));
-                return this.$.transfersPost.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.transfersPost.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this.unshift('transfers', response.data.transfer);
                     this.fire('kassa-message-success', 'Ülekanne edukalt lisatud');
                     return this.doAuthenticationGet();
                 }.bind(this));
             },
-	        /* CreditNettings */
-	        doCreditNettingsGet: function () {
-                return this.$.creditNettingsGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+            /* CreditNettings */
+            doCreditNettingsGet: function () {
+                return this.$.creditNettingsGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setCreditNettings(response.data.creditNettings);
 
                     return response.headers;
                 }.bind(this));
             },
-            doCreditNettingsPatch: function (conventId, creditNettingId, CreditNettingRowType) {
+            doCreditNettingsPatch: function (conventId, creditNettingId, creditNettingRowType) {
                 this.$.creditNettingsPatch.set('body', this._formatBody({
-		                CreditNettingRowType: CreditNettingRowType,
-	                    conventId: conventId
+                    creditNettingRow: creditNettingRowType,
+                    conventId: conventId
                 }));
                 this.set('_id', creditNettingId);
-                return this.$.creditNettingsPatch.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.creditNettingsPatch.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._updateItems('creditNettings', this.creditNettings, response.data.creditNetting);
                     this.fire('kassa-message-success', 'Tasaarveldus edukalt muudetud');
                 }.bind(this));
             },
-	        /* Status credit limits */
+            /* Status credit limits */
             doCreditLimitsGet: function () {
-                return this.$.statusCreditLimitsGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.statusCreditLimitsGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setCreditLimits(response.data.creditLimits);
 
                     return response.headers;
@@ -475,22 +497,22 @@
                     this.$.statusCreditLimitsPatch.set('body', this._formatBody({
                         creditLimit: creditLimit['creditLimit']
                     }));
-                    return this.$.statusCreditLimitsPatch.generateRequest().completes.then(this._checkSuccess);
+                    return this.$.statusCreditLimitsPatch.generateRequest().completes.then(this._checkSuccess.bind(this));
                 }.bind(this))).then(function () {
                     this.fire('kassa-message-success', 'Krediidi limiidid edukalt määratud');
                 }.bind(this));
             },
             /* Economy report */
-	        doEconomyReportGet: function(conventId, dateFrom, dateUntil) {
+            doEconomyReportGet: function(conventId, dateFrom, dateUntil) {
                 this.$.economyReportGet.set('params', this._formatBody({
                     conventId: conventId,
                     dateFrom: dateFrom,
                     dateUntil: dateUntil
                 }));
-                return this.$.economyReportGet.generateRequest().completes.then(this._checkSuccess).then(function (response) {
+                return this.$.economyReportGet.generateRequest().completes.then(this._checkSuccess.bind(this)).then(function (response) {
                     this._setEconomyReport(response.data);
                 }.bind(this));
-	        },
+            },
             /* General */
             doAction: function (data) {
                 let promise;
@@ -505,19 +527,22 @@
                     case 'doAuthenticationGet':
                         promise = this.doAuthenticationGet();
                         break;
-	                /* Members */
-	                case 'doMembersGet':
-	                    promise = this.doMembersGet(data.conventId, data.isActive);
-	                    break;
+                    /* Members */
+                    case 'doMembersGet':
+                        promise = this.doMembersGet(data.conventId, data.isActive);
+                        break;
                     /* Products */
                     case 'doProductsGet':
-                        promise = this.doProductsGet(data.conventId, data.isActive, data.resourceType);
+                        promise = this.doProductsGet(data.conventId, data.isActive, data.resourceType, data.limit);
                         break;
                     case 'doProductsPost':
                         promise = this.doProductsPost(data.conventId, data.itemType);
                         break;
                     case 'doProductsPatch':
                         promise = this.doProductsPatch(data.conventId, data.id, data.itemType);
+                        break;
+                    case 'doProductsResetSeq':
+                        promise = this.doProductsResetSeq(data.conventId);
                         break;
                     /* ProductGroups */
                     case 'doProductGroupsGet':
@@ -528,6 +553,9 @@
                         break;
                     case 'doProductGroupsPatch':
                         promise = this.doProductGroupsPatch(data.id, data.itemType);
+                        break;
+                    case 'doProductGroupsResetSeq':
+                        promise = this.doProductGroupsResetSeq();
                         break;
                     /* PointOfSales */
                     case 'doPointOfSalesGet':
@@ -545,7 +573,7 @@
                     /* Purchases */
                     case 'doPurchasesGet':
                         promise = this.doPurchasesGet(data.conventId, data.memberId, data.memberName, data.createdByName,
-	                        data.dateFrom, data.dateUntil, data.limit, data.offset);
+                            data.dateFrom, data.dateUntil, data.limit, data.offset);
                         break;
                     case 'doPurchasePost':
                         promise = this.doPurchasePost(data.conventId, data.memberId, data.basket);
@@ -554,31 +582,31 @@
                     case 'doSingleReportGet':
                         promise = this.doSingleReportGet(data.conventId, data.id, data.target, data.reportType);
                         break;
-	                case 'doReportsGet':
+                    case 'doReportsGet':
                         promise = this.doReportsGet(data.conventId, data.target, data.reportType, data.memberName,
                             data.dateFrom, data.dateUntil, data.limit, data.offset);
                         break;
-	                case 'doReportPost':
+                    case 'doReportPost':
                         promise = this.doReportPost(data.conventId, data.Report, data.cashOut);
                         break;
-	                case 'doDeliveryPost':
-	                    promise = this.doDeliveryPost(data.conventId, data.itemType);
-	                    break;
-	                /* Transfers */
-	                case 'doTransfersGet':
-                        promise = this.doTransfersGet(data.conventId, data.memberId, data.memberName,
-	                        data.dateFrom, data.dateUntil, data.limit, data.offset);
+                    case 'doDeliveryPost':
+                        promise = this.doDeliveryPost(data.conventId, data.itemType);
                         break;
-	                case 'doTransfersPost':
-	                    promise = this.doTransfersPost(data.conventId, data.itemType);
-	                    break;
-	                /* CreditNettings*/
-	                case 'doCreditNettingsGet':
+                    /* Transfers */
+                    case 'doTransfersGet':
+                        promise = this.doTransfersGet(data.conventId, data.memberId, data.memberName,
+                            data.dateFrom, data.dateUntil, data.limit, data.offset);
+                        break;
+                    case 'doTransfersPost':
+                        promise = this.doTransfersPost(data.conventId, data.itemType);
+                        break;
+                    /* CreditNettings*/
+                    case 'doCreditNettingsGet':
                         promise = this.doCreditNettingsGet();
                         break;
-	                case 'doCreditNettingsPatch':
-	                    promise = this.doCreditNettingsPatch(data.conventId, data.creditNettingId, data.creditNettingRowType);
-	                    break;
+                    case 'doCreditNettingsPatch':
+                        promise = this.doCreditNettingsPatch(data.conventId, data.creditNettingId, data.creditNettingRowType);
+                        break;
                     /* Status credit limits*/
                     case 'doCreditLimitsGet':
                         promise = this.doCreditLimitsGet();
@@ -587,9 +615,9 @@
                         promise = this.doCreditLimitsPatch(data.creditLimits);
                         break;
                     /* Economy report */
-	                case 'doEconomyReportGet':
-	                    promise = this.doEconomyReportGet(data.conventId, data.dateFrom, data.dateUntil);
-	                    break;
+                    case 'doEconomyReportGet':
+                        promise = this.doEconomyReportGet(data.conventId, data.dateFrom, data.dateUntil);
+                        break;
                     /* General */
                     default:
                         console.error('Vale action.', data);
@@ -616,19 +644,18 @@
             },
             _computeURL: function (endpoint, id) {
                 if (id === undefined || id === null) {
-                    return '/api/' + endpoint + '/'
+                    return '/api/' + endpoint;
                 } else {
-                    return '/api/' + endpoint + '/' + id + '/'
+                    return '/api/' + endpoint + '/' + id;
                 }
-
             },
             _checkSuccess: function (result) {
                 if (result.xhr.response && result.xhr.response.status === 'success') {
                     return {
                         data: result.xhr.response.data,
-	                    headers: {
+                        headers: {
                             'Content-Range': result.xhr.getResponseHeader('Content-Range')
-	                    }
+                        }
                     };
                 } else {
                     this.fire('kassa-message-error', {message: 'Vigane vastus serverilt'});
@@ -638,17 +665,34 @@
             _checkError: function (event) {
                 event.stopPropagation();
 
-                let response;
-                if (event.detail.request.xhr.response) {
-                    if (event.detail.request.xhr.response.status === 'fail' || event.detail.request.xhr.response.status === 'error') {
-                        response = event.detail.request.xhr.response;
-                    } else {
-                        response = {message: 'Vigane vastus serverilt'};
-                    }
+                const xhr = event.detail.request.xhr;
+                const response = xhr.response;
+                // The full answer (exception text, debug trace) is for whoever opens the console,
+                // never for the toast.
+                console.error('Kassa API error', xhr.status, event.detail.request.url, response);
+
+                let message;
+                let data;
+                if (this._loggingIn) {
+                    // The login's own answers ("Vale kasutaja/parool") are meant for the user;
+                    // anything else that breaks while logging in is not.
+                    message = response && response.status === 'fail' && xhr.status < 500
+                        ? response.message
+                        : 'Sisse logimine ebaõnnestus';
+                } else if (xhr.status >= 500) {
+                    message = 'Tekkis tehniline viga. Proovi hiljem uuesti.';
+                } else if (!response) {
+                    message = 'Ei saanud vastust serverilt';
+                } else if (response.status === 'fail') {
+                    // Validation failures: field-level details are meant for the user.
+                    message = response.message;
+                    data = response.data;
+                } else if (response.status === 'error') {
+                    message = response.message;
                 } else {
-                    response = {message: 'Ei saanud vastust serverilt'};
+                    message = 'Vigane vastus serverilt';
                 }
-                this.fire('kassa-message-error', {message: response.message, data: response.data});
+                this.fire('kassa-message-error', {message: message, data: data});
             },
             _formatBody: function (body, inner) {
                 if (inner === undefined) {
@@ -711,7 +755,7 @@
                 }
                 return false
             },
-	        _deleteItems: function (itemsPath, items, id) {
+            _deleteItems: function (itemsPath, items, id) {
                 for (let i = 0; i < items.length; i++) {
                     if (items[i]['id'] === id) {
                         this.splice(itemsPath, i, 1);
@@ -722,5 +766,5 @@
             }
         })
 
-	</script>
+    </script>
 </dom-module>

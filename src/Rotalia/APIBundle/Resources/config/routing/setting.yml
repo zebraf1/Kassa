@@ -1,4 +1,0 @@
-RotaliaAPI_settings_list:
-    pattern:  /settings/
-    methods: [GET]
-    defaults: { _controller: RotaliaAPIBundle:Settings:List }
