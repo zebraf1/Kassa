@@ -38,7 +38,33 @@ class MembersControllerTest extends ControllerTestCase
     {
         $this->loginSimpleUser();
 
+        static::$client->request('GET', '/api/members', ['name' => 'Keegi O']);
+        $response = static::$client->getResponse();
+
+        $this->assertEquals(200, $response->getStatusCode(), $response->getContent());
+        $this->assertResponseCountJsonPath(1, 'data.members');
+        $this->assertResponseEqualsJsonPath('Keegi Oluline', 'data.members.0.name');
+    }
+
+    public function testListFilterByNameMatchesFirstAndLastName(): void
+    {
+        $this->loginSimpleUser();
+
+        // "Keegi Oluline" by first name and "Mitte Keegi" by last name
         static::$client->request('GET', '/api/members', ['name' => 'Keegi']);
+        $response = static::$client->getResponse();
+
+        $this->assertEquals(200, $response->getStatusCode(), $response->getContent());
+        $this->assertResponseCountJsonPath(2, 'data.members');
+        $this->assertResponseEqualsJsonPath('Keegi Oluline', 'data.members.0.name');
+        $this->assertResponseEqualsJsonPath('Mitte Keegi', 'data.members.1.name');
+    }
+
+    public function testListFilterByLastNameFirst(): void
+    {
+        $this->loginSimpleUser();
+
+        static::$client->request('GET', '/api/members', ['name' => 'Oluline K']);
         $response = static::$client->getResponse();
 
         $this->assertEquals(200, $response->getStatusCode(), $response->getContent());

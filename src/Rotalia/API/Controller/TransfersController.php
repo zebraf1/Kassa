@@ -82,11 +82,8 @@ class TransfersController extends DefaultController
         }
 
         if (!empty($memberName)) {
-            $query
-                ->leftJoin('t.member', 'm')
-                ->andWhere("CONCAT(m.firstName, ' ', m.lastName) LIKE :memberName")
-                ->setParameter('memberName', $memberName . '%')
-            ;
+            $query->leftJoin('t.member', 'm');
+            MemberRepository::filterByNameStart($query, 'm', 'memberName', $memberName);
         }
 
         if (!empty($dateFrom)) {
