@@ -37,7 +37,7 @@ class JSendResponse extends JsonResponse
      * @param array $httpHeaders
      * @throws Throwable
      */
-    public function __construct(string $jSendStatus, mixed $jSendData = null, string $jSendMessage = null, $jSendCode = null, int $httpStatus = 200, array $httpHeaders = [])
+    public function __construct(string $jSendStatus, mixed $jSendData = null, ?string $jSendMessage = null, $jSendCode = null, int $httpStatus = 200, array $httpHeaders = [])
     {
         if (!in_array($jSendStatus, [self::JSEND_STATUS_SUCCESS, self::JSEND_STATUS_FAIL, self::JSEND_STATUS_ERROR])) {
             throw new Exception('Invalid JSend status:' .$jSendStatus);
@@ -96,7 +96,7 @@ class JSendResponse extends JsonResponse
      * @return JSendResponse
      * @throws Throwable
      */
-    public static function createError(string $jSendMessage, int $httpStatus, mixed $jSendData = null, string $jSendCode = null, array $httpHeaders = []): JSendResponse
+    public static function createError(string $jSendMessage, int $httpStatus, mixed $jSendData = null, ?string $jSendCode = null, array $httpHeaders = []): JSendResponse
     {
         return new static(self::JSEND_STATUS_ERROR, $jSendData, $jSendMessage, $jSendCode, $httpStatus, $httpHeaders);
     }

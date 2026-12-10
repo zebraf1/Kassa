@@ -34,7 +34,7 @@ class CreditNettingsController extends DefaultController
 
         /** @var CreditNetting[] $creditNettings */
         $creditNettings = $creditNettingQuery->createQueryBuilder('c')
-            ->orderBy('c.createdAt', 'DESC')
+            ->orderBy('c.createdAt', \SortDirection::Descending)
             ->getQuery()
             ->getResult()
         ;
