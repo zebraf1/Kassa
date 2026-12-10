@@ -95,4 +95,29 @@ class PurchasesControllerTest extends ControllerTestCase
 
         $this->assertEquals(403, $response->getStatusCode());
     }
+
+    public function testListFilterByMemberLastName(): void
+    {
+        $user = $this->loginSimpleUser(); // Member_2123 "Mitte Keegi"
+        $memberId = $user->getMember()->getId();
+
+        static::$client->request('GET', '/api/purchase', ['memberId' => $memberId, 'memberName' => 'Keegi']);
+        $this->assertEquals(200, static::$client->getResponse()->getStatusCode());
+        $this->assertResponseCountJsonPath(2, 'data.purchases');
+
+        static::$client->request('GET', '/api/purchase', ['memberId' => $memberId, 'memberName' => 'Oluline']);
+        $this->assertResponseCountJsonPath(0, 'data.purchases');
+    }
+
+    public function testListFilterByCreatedByLastName(): void
+    {
+        $user = $this->loginSimpleUser(); // Member_2123 "Mitte Keegi"
+
+        static::$client->request('GET', '/api/purchase', [
+            'memberId' => $user->getMember()->getId(),
+            'createdByName' => 'Keegi M',
+        ]);
+        $this->assertEquals(200, static::$client->getResponse()->getStatusCode());
+        $this->assertResponseCountJsonPath(2, 'data.purchases');
+    }
 }

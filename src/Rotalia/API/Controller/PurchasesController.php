@@ -4,6 +4,7 @@ namespace Rotalia\API\Controller;
 
 use App\Entity\Transaction;
 use App\Entity\User;
+use App\Repository\MemberRepository;
 use App\Repository\PointOfSaleRepository;
 use App\Repository\TransactionRepository;
 use Psr\Container\ContainerExceptionInterface;
@@ -111,19 +112,13 @@ class PurchasesController extends DefaultController
         }
 
         if (!empty($memberName)) {
-            $query
-                ->leftJoin('t.member', 'm')
-                ->andWhere("CONCAT(m.firstName, ' ', m.lastName) LIKE :memberName")
-                ->setParameter('memberName', $memberName . '%')
-            ;
+            $query->leftJoin('t.member', 'm');
+            MemberRepository::filterByNameStart($query, 'm', 'memberName', $memberName);
         }
 
         if (!empty($createdByName)) {
-            $query
-                ->leftJoin('t.createdBy', 'cb')
-                ->andWhere("CONCAT(cb.firstName, ' ', cb.lastName) LIKE :createdByName")
-                ->setParameter('createdByName', $createdByName . '%')
-            ;
+            $query->leftJoin('t.createdBy', 'cb');
+            MemberRepository::filterByNameStart($query, 'cb', 'createdByName', $createdByName);
         }
 
         if (!empty($dateFrom)) {

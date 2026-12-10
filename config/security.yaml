@@ -12,7 +12,16 @@ security:
                 password_path: password
                 # Return JSend response when authentication fails
                 failure_handler: 'Rotalia\API\Services\Security\AuthenticationFailureHandler'
+            # Keeps members logged in after the PHP session expires, as the PHP 7 app did.
+            # The login page's "Pea mind meeles" switch sends rememberMe in the JSON body.
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 31536000 # 1 year
+                remember_me_parameter: rememberMe
             logout:
+                # DELETE /api/authentication. Going through the firewall's logout also clears the
+                # remember-me cookie; JsonLogoutResponder turns the response into JSend.
+                path: json_logout
                 invalidate_session: false
                 delete_cookies:     ~
 

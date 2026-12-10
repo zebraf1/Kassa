@@ -8,6 +8,7 @@ use Hautelook\AliceBundle\PhpUnit\RefreshDatabaseTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Rotalia\API\Controller\AuthenticationController;
 use Rotalia\API\Services\Security\AuthenticationFailureHandler;
+use Rotalia\API\Services\Security\JsonLogoutResponder;
 use Rotalia\API\Services\Security\MemberUserChecker;
 use Rotalia\API\Services\Security\UserLastLoginUpdater;
 use App\Component\HttpFoundation\JSendResponse;
@@ -19,6 +20,7 @@ use Tests\Helpers\EntityManagerAwareTestCase;
 #[CoversClass(AuthenticationController::class)]
 #[CoversClass(AuthenticationFailureHandler::class)]
 #[CoversClass(MemberUserChecker::class)]
+#[CoversClass(JsonLogoutResponder::class)]
 #[CoversClass(UserLastLoginUpdater::class)]
 class AuthenticationControllerTest extends ControllerTestCase
 {
@@ -148,5 +150,71 @@ class AuthenticationControllerTest extends ControllerTestCase
             'status' => JSendResponse::JSEND_STATUS_SUCCESS,
             'data' => 'Väljalogimine õnnestus',
         ]);
+
+        $client->request('GET', '/api/authentication');
+        $this->assertResponseEqualsJsonPath(null, 'data.member');
+    }
+
+    public function testJsonLoginWithRememberMeSetsCookie(): void
+    {
+        self::$client->jsonRequest('POST', '/api/authentication', [
+            'username' => 'user1',
+            'password' => 'test123',
+            'rememberMe' => true,
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertResponseHasCookie('REMEMBERME');
+    }
+
+    public function testJsonLoginWithoutRememberMeSetsNoCookie(): void
+    {
+        self::$client->jsonRequest('POST', '/api/authentication', [
+            'username' => 'user1',
+            'password' => 'test123',
+            'rememberMe' => false,
+        ]);
+
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        // The response may carry an expired REMEMBERME cookie (Symfony clears any earlier one),
+        // but the browser must not end up holding one.
+        self::assertBrowserNotHasCookie('REMEMBERME');
+    }
+
+    public function testRememberMeKeepsUserLoggedInAfterSessionEnds(): void
+    {
+        $client = self::$client;
+        $client->jsonRequest('POST', '/api/authentication', [
+            'username' => 'user1',
+            'password' => 'test123',
+            'rememberMe' => true,
+        ]);
+
+        // The PHP session expires (or the browser is restarted)
+        $client->getCookieJar()->expire('MOCKSESSID');
+
+        $client->request('GET', '/api/authentication');
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        /** @var User $user */
+        $user = $this->entityManager->getRepository(User::class)->findOneBy(['username' => 'user1']);
+        $this->assertResponseEqualsJsonPath($user->getLiikmedId(), 'data.member.id');
+    }
+
+    public function testLogoutClearsRememberMe(): void
+    {
+        $client = self::$client;
+        $client->jsonRequest('POST', '/api/authentication', [
+            'username' => 'user1',
+            'password' => 'test123',
+            'rememberMe' => true,
+        ]);
+
+        $client->jsonRequest('DELETE', '/api/authentication');
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+        self::assertBrowserNotHasCookie('REMEMBERME');
+
+        $client->getCookieJar()->expire('MOCKSESSID');
+        $client->request('GET', '/api/authentication');
+        $this->assertResponseEqualsJsonPath(null, 'data.member');
     }
 }
