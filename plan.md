@@ -37,6 +37,21 @@ production - each as a separately verifiable step with an easy rollback.
 - **Drift:** README says CI covers PHP 8.2 and 8.3, but the matrix only runs 8.3. CI still
   triggers on the obsolete `feature/php8-migration-completion` branch.
 
+### Merged into this branch
+
+`fix/remember-me-login` (which already includes `fix/member-name-search`) was merged into this
+branch, so its pull request also carries these two fixes unless they reach `master` first.
+
+- **Remember-me login** (`config/security.yaml`, `AuthenticationController`,
+  `JsonLogoutResponder`): adds a `remember_me` section to the firewall and moves logout
+  (`DELETE /api/authentication`) to the firewall's `logout.path`. `JsonLogoutResponder` turns the
+  logout response into JSend by listening to `LogoutEvent` at priority 128, which relies on
+  Symfony's internal `DefaultLogoutListener` running later at priority 64.
+- **Member name search** (`MemberRepository::filterByNameStart`, used by the Members, Purchases,
+  Reports and Transfers controllers): matches a name as "first last" or "last first".
+
+Neither adds PHP 8.4/8.5 deprecation patterns (same scan as above).
+
 ## Phase 0 - Prerequisites (confirmed)
 
 - [x] Confirm Zone offers PHP 8.5 for both CLI (e.g. `php85-cli`) and the web vhost, with the
@@ -58,6 +73,12 @@ Goal: a modern, supported dependency set that is known to work on PHP 8.5, deplo
 - [ ] Add `config.platform.php: "8.3"` to `composer.json` so the lock file stays installable on
       production's PHP 8.3 even if Composer is run on 8.5 (this is also what keeps rollback cheap).
 - [ ] Apply any Symfony 7.1-7.4 upgrade notes / recipe updates.
+- [ ] Re-verify the remember-me and logout setup on Symfony 7.4: the `remember_me` and
+      `logout.path` firewall settings, and that `DefaultLogoutListener` still runs below priority
+      128 so `JsonLogoutResponder`'s JSend response wins over the redirect
+      (`AuthenticationControllerTest` covers this).
+- [ ] Confirm the member name search tests (Members, Purchases, Reports, Transfers controller
+      tests) still pass after the Doctrine upgrades.
 
 **Done when:** all tests green on 8.3 and no new Symfony deprecations in the test run.
 
@@ -80,6 +101,9 @@ Goal: a modern, supported dependency set that is known to work on PHP 8.5, deplo
       `doctrine:migrations:migrate`.
 - [ ] Smoke test: log in with an existing user (password hash path), product list, credit
       nettings, economy report (majandusaruanne).
+- [ ] Smoke test the merged fixes: log in with "Pea mind meeles" on and check the session
+      survives after the PHP session expires; log out and check the remember-me cookie is gone
+      and the response is JSend; search members by last name.
 
 **Rollback:** switch Zone (web and CLI) back to PHP 8.3 and clear the cache. The lock file still
 installs on 8.3 thanks to the `platform` setting from phase 1.
