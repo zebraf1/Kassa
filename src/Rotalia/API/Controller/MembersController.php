@@ -43,10 +43,7 @@ class MembersController extends DefaultController
         }
 
         if (!empty($name)) {
-            $query
-                ->andWhere("CONCAT(m.firstName, ' ', m.lastName) LIKE :name")
-                ->setParameter('name', $name . '%')
-            ;
+            MemberRepository::filterByNameStart($query, 'm', 'name', $name);
         }
 
         if ($isActive !== null) {
