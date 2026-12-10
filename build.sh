@@ -1,10 +1,14 @@
 #!/bin/bash
 
+# PHP CLI binary used for Composer on production (Zone). Override it when switching PHP versions,
+# e.g. `PHP_CLI=php85-cli ./build.sh`; keep it in step with the web vhost's PHP version.
+PHP_CLI="${PHP_CLI:-php83-cli}"
+
 if which composer; then
     composer install
 else
     # Production setup
-    php83-cli ../composer.phar install
+    "$PHP_CLI" ../composer.phar install
 fi
 
 php bin/console cache:clear --env=prod

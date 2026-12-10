@@ -62,40 +62,62 @@ Neither adds PHP 8.4/8.5 deprecation patterns (same scan as above).
 
 Goal: a modern, supported dependency set that is known to work on PHP 8.5, deployed on 8.3 first.
 
-- [ ] Symfony `7.0.*` -> `7.4.*` (LTS), including `extra.symfony.require`; supersedes the
-      Dependabot 7.4.24 branches.
-- [ ] Doctrine ORM, DBAL (stay on 3.x), migrations, doctrine-bundle -> latest compatible releases.
-- [ ] API Platform -> latest 3.x (4.x is a separate, later migration).
-- [ ] PHPUnit 10.5 -> 11.5; matching `symfony/phpunit-bridge`; update the XSD reference in
-      `phpunit.xml` and `phpunit.xml.dist`.
-- [ ] `hautelook/alice-bundle`, `nelmio/alice`, `fakerphp/faker`, `phpdocumentor/*`,
-      `phpstan/phpdoc-parser` -> latest compatible releases.
-- [ ] Add `config.platform.php: "8.3"` to `composer.json` so the lock file stays installable on
+- [x] Symfony `7.0.*` -> `7.4.*` (LTS), including `extra.symfony.require`; supersedes the
+      Dependabot 7.4.24 branches. (Installed: 7.4.26.)
+- [x] Doctrine ORM, DBAL (stay on 3.x), migrations, doctrine-bundle -> latest compatible releases.
+      (ORM 3.8.0, DBAL 3.10.7, doctrine-bundle 2.19.4, migrations-bundle 3.7.1.)
+- [x] ~~API Platform -> latest 3.x~~ **Removed instead.** Every 3.x release (3.4.0-3.4.17) is
+      blocked by open security advisories, and the app only used it for an empty `/api/doc` page
+      (no API resources). The package, bundle, config and route are gone.
+- [x] PHPUnit 10.5 -> 11.5; matching `symfony/phpunit-bridge`; update the XSD reference in
+      `phpunit.xml` and `phpunit.xml.dist` (also `restrictDeprecations` ->
+      `ignoreIndirectDeprecations`). (Installed: 11.5.58.)
+- [x] `hautelook/alice-bundle`, `nelmio/alice`, `fakerphp/faker`, `phpdocumentor/*`,
+      `phpstan/phpdoc-parser` -> latest compatible releases (phpdoc-parser now 2.x).
+- [x] Add `config.platform.php: "8.3"` to `composer.json` so the lock file stays installable on
       production's PHP 8.3 even if Composer is run on 8.5 (this is also what keeps rollback cheap).
-- [ ] Apply any Symfony 7.1-7.4 upgrade notes / recipe updates.
-- [ ] Re-verify the remember-me and logout setup on Symfony 7.4: the `remember_me` and
+      `require.php` raised from `>=8.2` to `>=8.3`: 8.2 is no longer tested.
+- [x] Apply any Symfony 7.1-7.4 upgrade notes / recipe updates: `property_info` recipe
+      (`with_constructor_extractor`), generated `config/reference.php` committed. The `form` recipe's
+      `csrf.yaml` was not taken - it would enable CSRF config the JSON API never had.
+- [x] Symfony 7.4 no longer registers Doctrine entities as services, which exposed a bug in
+      `MySqlOldPasswordHasher`: its `#[CurrentUser] User` constructor argument (only valid on
+      controller arguments) got a blank autowired `User`, so the old-password migration never
+      updated the real account. Now `needsRehash()` + `UserRepository::upgradePassword()`
+      (`PasswordUpgraderInterface`) let Symfony migrate the hash after login; covered by
+      `AuthenticationControllerTest::testJsonLoginMigratesOldPasswordHash`.
+- [x] Re-verify the remember-me and logout setup on Symfony 7.4: the `remember_me` and
       `logout.path` firewall settings, and that `DefaultLogoutListener` still runs below priority
       128 so `JsonLogoutResponder`'s JSend response wins over the redirect
       (`AuthenticationControllerTest` covers this).
-- [ ] Confirm the member name search tests (Members, Purchases, Reports, Transfers controller
+- [x] Confirm the member name search tests (Members, Purchases, Reports, Transfers controller
       tests) still pass after the Doctrine upgrades.
 
 **Done when:** all tests green on 8.3 and no new Symfony deprecations in the test run.
+Verified locally (Docker, PHP 8.3.37 + MariaDB 11.4): 145 tests green; no deprecations even with
+vendor deprecations included.
 
 ## Phase 2 - Run on PHP 8.5
 
-- [ ] Fix the two `JSendResponse` parameters (`?string`).
-- [ ] CI matrix: `['8.3', '8.5']`; remove the obsolete branch trigger.
-- [ ] One diagnostic run with deprecation reporting widened beyond `src` (vendor included);
-      fix or upgrade whatever surfaces.
-- [ ] Keep the MariaDB 11.4 CI service unchanged. Password hashing happens in the database, so the
+- [x] Fix the two `JSendResponse` parameters (`?string`). The diagnostic run found a third:
+      `ProductsController::list()` `$conventId` (now `?int`).
+- [x] CI matrix: `['8.3', '8.5']`; remove the obsolete branch trigger.
+- [x] One diagnostic run with deprecation reporting widened beyond `src` (vendor included);
+      fix or upgrade whatever surfaces. Fixed: `QueryBuilder::orderBy()` string directions ->
+      `SortDirection` (Doctrine ORM 3.8), `#[\Deprecated]` on the empty
+      `User::eraseCredentials()` (Symfony 7.3). Left on 8.5: native lazy objects (phase 4) and
+      `ReflectionProperty::setAccessible()` in the test-only `theofidry/alice-data-fixtures`
+      (already its latest release).
+- [x] Keep the MariaDB 11.4 CI service unchanged. Password hashing happens in the database, so the
       PHP version does not affect `MySqlPasswordHasherTest`.
 
-**Done when:** CI green on both 8.3 and 8.5.
+**Done when:** CI green on both 8.3 and 8.5. Verified locally (PHP 8.5 + MariaDB 11.4: 145 tests
+green); GitHub Actions not yet run.
 
 ## Phase 3 - Production cutover
 
-- [ ] Make the PHP binary in `build.sh` configurable (or switch to `php85-cli`).
+- [x] Make the PHP binary in `build.sh` configurable: `PHP_CLI=php85-cli ./build.sh` (defaults to
+      `php83-cli`).
 - [ ] Switch the Zone web vhost to PHP 8.5.
 - [ ] Deploy: `cache:clear --env=prod` (required - the container was compiled on 8.3), then
       `doctrine:migrations:migrate`.
@@ -104,6 +126,8 @@ Goal: a modern, supported dependency set that is known to work on PHP 8.5, deplo
 - [ ] Smoke test the merged fixes: log in with "Pea mind meeles" on and check the session
       survives after the PHP session expires; log out and check the remember-me cookie is gone
       and the response is JSend; search members by last name.
+- [ ] Smoke test the password migration if any account still has `plugin = mysql_old_password`:
+      log in with it and check the row switches to `mysql_native_password`.
 
 **Rollback:** switch Zone (web and CLI) back to PHP 8.3 and clear the cache. The lock file still
 installs on 8.3 thanks to the `platform` setting from phase 1.
@@ -113,11 +137,14 @@ installs on 8.3 thanks to the `platform` setting from phase 1.
 - [ ] Bump `require.php` and `config.platform.php` to 8.5.
 - [ ] Drop 8.3 from the CI matrix.
 - [ ] Add `symfony/polyfill-php83`, `-php84`, `-php85` to `replace`.
+- [ ] Doctrine: replace `enable_lazy_ghost_objects: true` with `enable_native_lazy_objects: true`
+      in `config/packages/doctrine.yaml` (needs PHP 8.4+); clears the remaining Doctrine and
+      `symfony/var-exporter` lazy-ghost deprecations on 8.5.
 - [ ] README: winget command (`PHP.PHP.8.5`), version notes, CI description.
 
 ## Out of scope / later
 
 - Symfony 8 (requires PHP 8.4+).
-- API Platform 4.
+- API Platform (removed in phase 1; reintroduce 4.x only if an API doc or resources are needed).
 - PHPUnit 12.
 - Any change to `MySqlPasswordHasher` or the MariaDB requirement.

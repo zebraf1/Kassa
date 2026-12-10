@@ -8,7 +8,7 @@ Inventory system
 Requirements
 ------------
 
-* PHP 8.2 or 8.3 (CI covers both) with the `ctype`, `iconv`, `json`, `mbstring`, `openssl` and
+* PHP 8.3 or 8.5 (CI covers both) with the `ctype`, `iconv`, `json`, `mbstring`, `openssl` and
   `pdo_mysql` extensions
 * Composer 2
 * MariaDB 11.4 - production runs 11.4, and **MySQL 8 will not work**: login hashes passwords with
