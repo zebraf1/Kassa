@@ -207,4 +207,17 @@ class ReportsControllerTest extends ControllerTestCase
 
         $this->assertEquals(403, $response->getStatusCode());
     }
+
+    public function testListFilterByMemberLastName(): void
+    {
+        $this->loginSimpleUser(); // Tallinn convent
+
+        // Report_1 by "Super Oluline", Report_2 by "Keegi Oluline"
+        static::$client->request('GET', '/api/reports', ['memberName' => 'Oluline']);
+        $this->assertEquals(200, static::$client->getResponse()->getStatusCode());
+        $this->assertResponseCountJsonPath(2, 'data.reports');
+
+        static::$client->request('GET', '/api/reports', ['memberName' => 'Oluline K']);
+        $this->assertResponseCountJsonPath(1, 'data.reports');
+    }
 }

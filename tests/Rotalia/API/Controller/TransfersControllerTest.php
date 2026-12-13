@@ -99,4 +99,17 @@ class TransfersControllerTest extends ControllerTestCase
         $this->assertEquals(400, $response->getStatusCode());
         $this->assertResponseEqualsJsonPath('Kasutajat ei sisestatud', 'message');
     }
+
+    public function testListFilterByMemberLastName(): void
+    {
+        $user = $this->loginSimpleUser(); // Member_2123 "Mitte Keegi"
+        $memberId = $user->getMember()->getId();
+
+        static::$client->request('GET', '/api/transfers', ['memberId' => $memberId, 'memberName' => 'Keegi']);
+        $this->assertEquals(200, static::$client->getResponse()->getStatusCode());
+        $this->assertResponseCountJsonPath(1, 'data.transfers');
+
+        static::$client->request('GET', '/api/transfers', ['memberId' => $memberId, 'memberName' => 'Oluline']);
+        $this->assertResponseCountJsonPath(0, 'data.transfers');
+    }
 }

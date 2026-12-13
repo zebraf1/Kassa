@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Member;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -31,5 +32,21 @@ class MemberRepository extends ServiceEntityRepository
         ;
 
         return array_map(static fn (array $row) => (int)$row['id'], $rows);
+    }
+
+    /**
+     * Keeps only members whose name starts with $name, written either as "first last" or as
+     * "last first", so a search by last name finds the member too.
+     */
+    public static function filterByNameStart(QueryBuilder $query, string $alias, string $parameter, string $name): QueryBuilder
+    {
+        return $query
+            ->andWhere(sprintf(
+                "(CONCAT(%1\$s.firstName, ' ', %1\$s.lastName) LIKE :%2\$s OR CONCAT(%1\$s.lastName, ' ', %1\$s.firstName) LIKE :%2\$s)",
+                $alias,
+                $parameter,
+            ))
+            ->setParameter($parameter, $name . '%')
+        ;
     }
 }

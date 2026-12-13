@@ -60,7 +60,8 @@ class AuthenticationController extends DefaultController
     /**
      * json_login route is configured under security.firewall.main.json_login.check_path
      * JsonLoginAuthenticator takes JSON payload with username/password attributes,
-     * verifies the request and credentials, logs the user in with RememberMe badge.
+     * verifies the request and credentials and logs the user in. When the JSON body has
+     * rememberMe: true, the remember_me firewall section also sets the REMEMBERME cookie.
      * When authorization fails, it will trigger AuthenticationfailureHandler::onAuth
      * @see JsonLoginAuthenticator
      * @throws ContainerExceptionInterface
@@ -74,12 +75,12 @@ class AuthenticationController extends DefaultController
     }
 
     /**
-     * @throws \Throwable
+     * Never runs: security.firewalls.main.logout.path points at this route, so the firewall
+     * logs the user out, clears the remember-me cookie and answers through JsonLogoutResponder.
      */
     #[Route('authentication', name: 'json_logout', methods: ['DELETE'])]
-    public function logout(): JsonResponse
+    public function logout(): never
     {
-        $this->getService('security.token_storage')->setToken(null);
-        return JSendResponse::createSuccess('Väljalogimine õnnestus');
+        throw new \LogicException('Logout is handled by the security firewall.');
     }
 }
