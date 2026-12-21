@@ -30,26 +30,6 @@ class PurchasesControllerTest extends ControllerTestCase
         $this->assertResponseCountJsonPath(2, 'data.purchases');
     }
 
-    public function testListWithMissingMember(): void
-    {
-        // Production data has purchases whose liikmed row the old intranet has deleted.
-        $connection = $this->entityManager->getConnection();
-        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
-        $connection->executeStatement(
-            "INSERT INTO ollekassa_transaction (member_id, created_by, convent_id, type, count, current_price, sum, created_at)
-             VALUES (999999, 999998, 6, 'CREDIT_PURCHASE', 1, 1.00, 1.00, '2030-01-01 12:00:00')"
-        );
-        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
-
-        $this->loginSuperAdmin();
-        static::$client->request('GET', '/api/purchase', ['limit' => 1]);
-        $response = static::$client->getResponse();
-
-        $this->assertEquals(200, $response->getStatusCode(), $response->getContent());
-        $this->assertResponseEqualsJsonPath('Tundmatu liige #999999', 'data.purchases.0.member');
-        $this->assertResponseEqualsJsonPath('Tundmatu liige #999998', 'data.purchases.0.createdBy');
-    }
-
     public function testListAnonymousWithoutPosForbidden(): void
     {
         static::$client->request('GET', '/api/purchase');

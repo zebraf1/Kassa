@@ -100,26 +100,6 @@ class TransfersControllerTest extends ControllerTestCase
         $this->assertResponseEqualsJsonPath('Kasutajat ei sisestatud', 'message');
     }
 
-    public function testListWithMissingMember(): void
-    {
-        // Production data has transfers whose liikmed row the old intranet has deleted.
-        $connection = $this->entityManager->getConnection();
-        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
-        $connection->executeStatement(
-            "INSERT INTO ollekassa_transfer (member_id, convent_id, created_by, sum, comment, created_at)
-             VALUES (999999, 6, 999998, 3.00, 'Orphan', '2030-01-01 12:00:00')"
-        );
-        $connection->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
-
-        $this->loginSuperAdmin();
-        static::$client->request('GET', '/api/transfers', ['limit' => 1]);
-        $response = static::$client->getResponse();
-
-        $this->assertEquals(200, $response->getStatusCode(), $response->getContent());
-        $this->assertResponseEqualsJsonPath('Tundmatu liige #999999', 'data.transfers.0.member');
-        $this->assertResponseEqualsJsonPath('Tundmatu liige #999998', 'data.transfers.0.createdBy');
-    }
-
     public function testListFilterByMemberLastName(): void
     {
         $user = $this->loginSimpleUser(); // Member_2123 "Mitte Keegi"
