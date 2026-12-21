@@ -106,9 +106,13 @@ class Report implements JsonSerializable
         return $this;
     }
 
+    /**
+     * The member's current name, or the name stored with the report when Kassa has no such member
+     * (yet): a report keeps showing who made it even if its `liikmed` row is missing.
+     */
     public function getMemberName(): string
     {
-        return $this->getMember()?->getFullName() ?? $this->getName();
+        return Member::fullNameOf($this->getMember()) ?? $this->getName();
     }
 
     public function getConventId(): ?int
