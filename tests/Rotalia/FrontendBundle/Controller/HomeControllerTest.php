@@ -13,13 +13,22 @@ class HomeControllerTest extends TestCase
 {
     private string $buildDir;
     private string $markerName;
+    // The topmost directory this test had to create, so tearDown removes exactly what it added.
+    private ?string $createdDir = null;
 
     protected function setUp(): void
     {
-        $this->buildDir = realpath(
-            __DIR__ . '/../../../../src/Rotalia/FrontendBundle/Resources/source/build/default'
-        ) ?: '';
-        $this->assertNotSame('', $this->buildDir, 'The built frontend directory must exist for this test.');
+        $sourceDir = __DIR__ . '/../../../../src/Rotalia/FrontendBundle/Resources/source';
+        $buildDefault = $sourceDir . '/build/default';
+
+        // build/default is produced by the frontend build and is absent in CI (and in a fresh
+        // checkout), so create it when missing and remember what to clean up afterwards.
+        if (!is_dir($buildDefault)) {
+            $this->createdDir = is_dir($sourceDir . '/build') ? $buildDefault : $sourceDir . '/build';
+            mkdir($buildDefault, 0777, true);
+        }
+
+        $this->buildDir = realpath($buildDefault);
 
         // A real, servable file inside the build directory.
         $this->markerName = '__sec_test_' . bin2hex(random_bytes(6));
@@ -28,8 +37,14 @@ class HomeControllerTest extends TestCase
 
     protected function tearDown(): void
     {
-        @unlink($this->buildDir . '/' . $this->markerName . '.html');
-        @unlink(dirname($this->buildDir) . '/' . $this->markerName . '.secret');
+        if (isset($this->buildDir)) {
+            @unlink($this->buildDir . '/' . $this->markerName . '.html');
+            @unlink(dirname($this->buildDir) . '/' . $this->markerName . '.secret');
+        }
+
+        if ($this->createdDir !== null) {
+            $this->removeRecursively($this->createdDir);
+        }
     }
 
     public function testServesFileInsideBuildDirectory(): void
@@ -44,8 +59,8 @@ class HomeControllerTest extends TestCase
     }
 
     /**
-     * Each payload resolves to a real file OUTSIDE the build directory. The controller must refuse
-     * them all rather than serve the file.
+     * Each payload resolves to a path OUTSIDE the build directory (or to nothing). The controller
+     * must refuse them all rather than serve a file.
      */
     #[DataProvider('traversalPayloads')]
     public function testRefusesPathTraversal(string $fname, string $extension): void
@@ -74,5 +89,19 @@ class HomeControllerTest extends TestCase
 
         $this->expectException(NotFoundHttpException::class);
         (new HomeController())->indexAction('../' . $this->markerName, 'secret');
+    }
+
+    private function removeRecursively(string $path): void
+    {
+        if (is_dir($path)) {
+            foreach (scandir($path) ?: [] as $entry) {
+                if ($entry !== '.' && $entry !== '..') {
+                    $this->removeRecursively($path . '/' . $entry);
+                }
+            }
+            @rmdir($path);
+        } else {
+            @unlink($path);
+        }
     }
 }
