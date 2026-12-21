@@ -2,6 +2,9 @@
 
 Branch: `feature/php85-migration`
 
+> **Delete this file (`plan.md`) before merging the branch.** It is a working migration
+> plan, not part of the application.
+
 ## Summary
 
 The application code is almost ready for PHP 8.5: a scan of `src/` and `tests/` for patterns
@@ -118,9 +121,12 @@ green); GitHub Actions not yet run.
 
 - [x] Make the PHP binary in `build.sh` configurable: `PHP_CLI=php85-cli ./build.sh` (defaults to
       `php83-cli`).
+- [x] `build.sh` runs `cache:clear` and migrations with `$PHP_CLI` too (they used plain `php`, so
+      the prod cache could be compiled by a different PHP than the vhost runs), and prints the
+      PHP version it uses.
 - [ ] Switch the Zone web vhost to PHP 8.5.
-- [ ] Deploy: `cache:clear --env=prod` (required - the container was compiled on 8.3), then
-      `doctrine:migrations:migrate`.
+- [ ] Deploy with `PHP_CLI=php85-cli sh build.sh` and check the version line it prints is 8.5
+      (the prod cache must be compiled on 8.5; the old one was compiled on 8.3).
 - [ ] Smoke test: log in with an existing user (password hash path), product list, credit
       nettings, economy report (majandusaruanne).
 - [ ] Smoke test the merged fixes: log in with "Pea mind meeles" on and check the session
