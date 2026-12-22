@@ -1,4 +1,7 @@
-# Dropping PHP 8.3 — switch the project to PHP 8.5 only
+# Dropping PHP 8.3 — raise the project's minimum to PHP 8.5
+
+> CI also covers PHP 8.6. The steps below keep 8.5 as the minimum and 8.6 in the matrix. If
+> production goes straight to 8.6, use 8.6 instead of 8.5 throughout and drop 8.5 as well.
 
 Do this as **one commit**, and only **after** production has been cut over to PHP 8.5
 and you no longer want 8.3 as a rollback target. Doing only the CI half earlier would
@@ -9,12 +12,12 @@ leave `composer.json` and the docs still claiming 8.3 support that nothing verif
 - Production is deployed and running on PHP 8.5 (the `build.sh` version line printed
   `PHP 8.5.x` on the last deploy).
 - You have accepted that rollback to 8.3 is no longer supported. From here on, only 8.5
-  is tested, so a later change may quietly stop working on 8.3.
+  and 8.6 are tested, so a later change may quietly stop working on 8.3.
 
 ## 1. Remove 8.3 from the CI matrix
 
 In [`.github/workflows/ci.yml`](.github/workflows/ci.yml), drop the `'8.3'` entry so the
-matrix lists only 8.5:
+matrix lists 8.5 and 8.6:
 
 ```yaml
     strategy:
@@ -22,10 +25,11 @@ matrix lists only 8.5:
       matrix:
         php:
           - '8.5'
+          - '8.6'
 ```
 
 Everything else in the job (the `PHPUnit (PHP ${{ matrix.php }})` name, the MariaDB
-service, the steps) stays as-is and now runs once.
+service, the steps) stays as-is and now runs twice.
 
 ## 2. Bump the PHP floor in `composer.json`
 
@@ -68,10 +72,9 @@ Change the default from `php83-cli` to `php85-cli`, and reword the comment just 
 
 In [`README.md`](README.md):
 
-- **Requirements (line ~11):** `PHP 8.3 or 8.5 (CI covers both)` → `PHP 8.5`.
+- **Requirements (line ~11):** `PHP 8.3, 8.5 or 8.6 (CI covers all three)` → `PHP 8.5 or 8.6 (CI covers both)`.
 - **Install example (line ~34):** `winget install --id PHP.PHP.8.3` → `PHP.PHP.8.5`.
-- **CI section (line ~185):** it currently says *"against PHP 8.2 and 8.3"*, which is
-  already out of date (CI runs 8.3 and 8.5). Fix it to say PHP 8.5.
+- **CI section (line ~216):** *"against PHP 8.3, 8.5 and 8.6"* → *"against PHP 8.5 and 8.6"*.
 
 ## 6. Verify locally
 
@@ -96,11 +99,11 @@ The suite should pass and `composer validate` report no problems.
 
 ```powershell
 git add .github/workflows/ci.yml composer.json composer.lock build.sh README.md
-git commit -m "Drop PHP 8.3: CI, platform and docs now target 8.5 only"
+git commit -m "Drop PHP 8.3: CI, platform and docs now target 8.5 and 8.6"
 git push
 ```
 
-Then check the PR — CI should now show a single `PHPUnit (PHP 8.5)` check.
+Then check the PR — CI should now show `PHPUnit (PHP 8.5)`, `PHPUnit (PHP 8.6)` and `Frontend build`, with no 8.3 check.
 
 ---
 

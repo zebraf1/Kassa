@@ -50,6 +50,7 @@ jobs:
         php:
           - '8.3'
           - '8.5'
+          - '8.6'
 
     services:
       # MariaDB 11.4, matching production. The app hashes passwords with the server-side
