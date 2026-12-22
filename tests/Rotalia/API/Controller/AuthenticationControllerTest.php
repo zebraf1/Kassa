@@ -110,6 +110,34 @@ class AuthenticationControllerTest extends ControllerTestCase
         ]);
     }
 
+    public function testJsonLoginMigratesOldPasswordHash(): void
+    {
+        // Legacy account hashed with MySQL OLD_PASSWORD() - MariaDB still provides the function.
+        $connection = $this->entityManager->getConnection();
+        $connection->executeStatement(
+            "UPDATE users SET plugin = 'mysql_old_password', password = OLD_PASSWORD('test123')
+             WHERE username = 'user1'"
+        );
+        // Right after the fixtures load, Doctrine still holds user1 with its old credentials, and the
+        // login would use those instead of the row updated above.
+        $this->entityManager->clear();
+        $usersBefore = (int) $connection->fetchOne('SELECT COUNT(*) FROM users');
+
+        self::$client->jsonRequest('POST', '/api/authentication', [
+            'username' => 'user1',
+            'password' => 'test123',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+
+        $row = $connection->fetchAssociative(
+            "SELECT plugin, password, PASSWORD('test123') AS native FROM users WHERE username = 'user1'"
+        );
+        $this->assertSame(User::PLUGIN_NATIVE_PASSWORD, $row['plugin']);
+        $this->assertSame($row['native'], $row['password']);
+        // The upgrade updates this account only; no other user row is written.
+        $this->assertSame($usersBefore, (int) $connection->fetchOne('SELECT COUNT(*) FROM users'));
+    }
+
     public function testJsonLoginRefusedWhenMemberIsMissing(): void
     {
         // An account whose member row is gone - legacy data the old intranet left behind.

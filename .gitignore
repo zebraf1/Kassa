@@ -31,3 +31,6 @@ tests/coverage/*
 /phpunit.xml
 .phpunit.result.cache
 ###< phpunit/phpunit ###
+
+# Claude Code local session files (settings, launch config, worktrees) - never commit.
+/.claude/

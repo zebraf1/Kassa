@@ -59,7 +59,7 @@ class ReportsController extends DefaultController
         $query
             ->andWhere('IDENTITY(r.convent) = :conventId')
             ->setParameter('conventId', $activeConventId)
-            ->orderBy('r.createdAt', 'DESC')
+            ->orderBy('r.createdAt', \SortDirection::Descending)
         ;
 
         if (!empty($memberName)) {

@@ -2,8 +2,6 @@
 
 namespace Tests\Rotalia\API\Services\Security;
 
-use App\Entity\User;
-use DateTime;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Result;
@@ -18,65 +16,59 @@ use Rotalia\API\Services\Security\MySqlPasswordHasher;
 #[UsesClass(MySqlPasswordHasher::class)]
 class MySqlOldPasswordHasherTest extends TestCase
 {
-    private ?EntityManager $entityManager;
-    private ?User $currentUser;
+    private MySqlOldPasswordHasher $hasher;
 
     /**
-     * Note: MySQL OLD_PASSWORD is not available since v5.7.5
-     * This means that normal test environment cannot run it directly on the database
-     * So we have to mock the actual database query
-     *
-     * @return void
+     * The database functions are mocked so the queries the hasher sends can be asserted:
+     * OLD_PASSWORD() for verifying, PASSWORD() (native format) for new hashes.
+     * AuthenticationControllerTest covers the real MariaDB functions and the login migration.
      */
     protected function setUp(): void
     {
-        $result = $this->getMockBuilder(Result::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['fetchOne'])
-            ->getMock();
-        $result->method('fetchOne')->willReturn('hashed123pass');
         $connection = $this->getMockBuilder(Connection::class)
             ->disableOriginalConstructor()
             ->onlyMethods(['executeQuery'])
             ->getMock();
-        $connection->method('executeQuery')->willReturn($result);
+        $connection->method('executeQuery')->willReturnCallback(function (string $sql) {
+            $result = $this->getMockBuilder(Result::class)
+                ->disableOriginalConstructor()
+                ->onlyMethods(['fetchOne'])
+                ->getMock();
+            $result->method('fetchOne')->willReturn(match ($sql) {
+                'SELECT OLD_PASSWORD(:password)' => 'oldhash',
+                'SELECT PASSWORD(:password)' => '*NATIVEHASH',
+            });
+
+            return $result;
+        });
         $entityManager = $this->getMockBuilder(EntityManager::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['getConnection', 'persist'])
+            ->onlyMethods(['getConnection'])
             ->getMock();
         $entityManager->method('getConnection')->willReturn($connection);
-        $this->entityManager = $entityManager;
 
-        $this->currentUser = new User();
-        $this->currentUser
-            ->setUsername('passwordMigration')
-            ->setPlugin(User::PLUGIN_OLD_PASSWORD)
-            ->setPassword('hashed123pass')
-            ->setLiikmedId(1)
-            ->setLastlogin(new DateTime())
-        ;
+        $this->hasher = new MySqlOldPasswordHasher($entityManager);
     }
 
     /**
      * @throws Exception
      */
-    public function testHash(): void
+    public function testHashUsesNativeFormat(): void
     {
-        $hasher = new MySqlOldPasswordHasher($this->entityManager, $this->currentUser);
-        $hash = $hasher->hash('plainPassword');
-        $this->assertEquals('hashed123pass', $hash);
+        $this->assertSame('*NATIVEHASH', $this->hasher->hash('plainPassword'));
     }
 
     /**
      * @throws Exception
      */
-    public function testVerifyMigrate(): void
+    public function testVerifyAgainstOldPassword(): void
     {
-        $hasher = new MySqlOldPasswordHasher($this->entityManager, $this->currentUser);
-        $isValid = $hasher->verify('hashed123pass', 'plainPassword');
-        $this->assertTrue($isValid);
-        $this->assertSame(User::PLUGIN_NATIVE_PASSWORD, $this->currentUser->getPlugin());
-        // Mock EntityManager will return the same value from MySql native hasher
-        $this->assertSame('hashed123pass', $this->currentUser->getPassword());
+        $this->assertTrue($this->hasher->verify('oldhash', 'plainPassword'));
+        $this->assertFalse($this->hasher->verify('otherhash', 'plainPassword'));
+    }
+
+    public function testAlwaysNeedsRehash(): void
+    {
+        $this->assertTrue($this->hasher->needsRehash('oldhash'));
     }
 }

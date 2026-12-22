@@ -54,7 +54,7 @@ class SettingRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('s')
             ->andWhere('s.object = :object')
             ->setParameter('object', $object)
-            ->orderBy('s.id', 'ASC')
+            ->orderBy('s.id', \SortDirection::Ascending)
             ->getQuery()
             ->getResult()
         ;

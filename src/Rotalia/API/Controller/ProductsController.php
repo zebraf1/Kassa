@@ -46,7 +46,7 @@ class ProductsController extends DefaultController
         #[MapQueryParameter] ?string $active = null,
         #[MapQueryParameter] int $page = 1,
         #[MapQueryParameter] int $limit = 0,
-        #[MapQueryParameter] int $conventId = null,
+        #[MapQueryParameter] ?int $conventId = null,
         #[MapQueryParameter] ?string $resourceType = null,
     ): JsonResponse
     {
