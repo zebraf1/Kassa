@@ -2,8 +2,10 @@
 
 namespace Rotalia\FrontendBundle\Controller;
 
+use Rotalia\API\Services\StaleFrontendListener;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class HomeController extends AbstractController
@@ -24,9 +26,16 @@ class HomeController extends AbstractController
         if ($path !== null) {
             $response = new BinaryFileResponse($path);
 
+            // Vite puts a content hash in the name of every file under assets/, so those never change.
+            if (str_starts_with($fname, 'assets/')) {
+                $response->headers->set('Cache-Control', 'public, max-age=31536000, immutable');
+            }
+
             switch ($extension) {
                 case 'html':
                     $response->headers->set('Content-Type', 'text/html');
+                    // index.html names the current hashed assets: always revalidate it.
+                    $response->headers->set('Cache-Control', 'no-cache');
                     break;
                 case 'css':
                     $response->headers->set('Content-Type', 'text/css');
@@ -46,6 +55,22 @@ class HomeController extends AbstractController
                     break;
                 case 'json':
                     $response->headers->set('Content-Type', 'application/json');
+                    $response->headers->set('Cache-Control', 'no-cache');
+                    break;
+                case 'webmanifest':
+                    $response->headers->set('Content-Type', 'application/manifest+json');
+                    break;
+                case 'svg':
+                    $response->headers->set('Content-Type', 'image/svg+xml');
+                    break;
+                case 'woff2':
+                    $response->headers->set('Content-Type', 'font/woff2');
+                    break;
+                case 'woff':
+                    $response->headers->set('Content-Type', 'font/woff');
+                    break;
+                case 'map':
+                    $response->headers->set('Content-Type', 'application/json');
                     break;
             }
 
@@ -55,6 +80,32 @@ class HomeController extends AbstractController
             // Do not echo the resolved path: it leaks the filesystem layout.
             throw new NotFoundHttpException();
         }
+    }
+
+    /**
+     * Answers the Polymer 2 frontend's requests for its web components polyfills, which the Vite build
+     * no longer has. A browser that last ran that frontend still has its sw-precache worker, which
+     * serves the old index.html from its cache; that page then loads the HTML-imports polyfill
+     * (bower_components/webcomponentsjs/webcomponents-*.js) from the network, which ends up here.
+     *
+     * Clear-Site-Data drops the old worker and its cache (cookies stay, so a point of sale keeps its
+     * pos_hash) and the script reloads the page, so the next load is the current frontend straight
+     * from the server, which then registers its own worker. Without this the old page would stay
+     * blank until the new worker took over and someone reloaded the page by hand.
+     */
+    public function staleFrontendAction(): Response
+    {
+        $script = <<<'JS'
+            // The frontend this page belongs to has been replaced: reload to get the current one.
+            try { sessionStorage.setItem('cacheUpdate', 'true'); } catch (e) {}
+            location.reload();
+            JS;
+
+        return new Response($script . "\n", Response::HTTP_OK, [
+            'Content-Type' => 'application/javascript',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+            'Clear-Site-Data' => StaleFrontendListener::CLEAR_SITE_DATA,
+        ]);
     }
 
     /**
