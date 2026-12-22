@@ -59,13 +59,13 @@ composer audit
 
 ## 4. Update `build.sh`
 
-In [`build.sh`](build.sh) the default binary is still the 8.3 one (line ~6):
+In [`build.sh`](build.sh) the default binary is still the 8.3 one (line ~61):
 
 ```sh
-PHP_CLI="${PHP_CLI:-php85-cli}"
+PHP_BIN="${PHP_CLI:-php85-cli}"
 ```
 
-Change the default from `php83-cli` to `php85-cli`, and reword the comment just above it
+Change the default from `php83-cli` to `php85-cli`, and reword the comment at the top
 (lines ~4–5) so the example no longer frames 8.5 as the override.
 
 ## 5. Update the README

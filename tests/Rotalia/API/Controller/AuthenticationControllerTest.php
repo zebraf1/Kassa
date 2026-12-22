@@ -118,6 +118,9 @@ class AuthenticationControllerTest extends ControllerTestCase
             "UPDATE users SET plugin = 'mysql_old_password', password = OLD_PASSWORD('test123')
              WHERE username = 'user1'"
         );
+        // Right after the fixtures load, Doctrine still holds user1 with its old credentials, and the
+        // login would use those instead of the row updated above.
+        $this->entityManager->clear();
         $usersBefore = (int) $connection->fetchOne('SELECT COUNT(*) FROM users');
 
         self::$client->jsonRequest('POST', '/api/authentication', [
