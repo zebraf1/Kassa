@@ -1,6 +1,50 @@
 {
+  "name": "kassa-frontend",
+  "private": true,
+  "description": "Kassa POS frontend (Polymer 3), built with Vite",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "vaadin": {
+    "disableUsageStatistics": true
+  },
   "dependencies": {
-    "bower": "^1.8.14",
-    "polymer-cli": "^1.9.11"
+    "@polymer/app-layout": "^3.1.0",
+    "@polymer/app-route": "^3.0.2",
+    "@polymer/iron-a11y-keys": "^3.0.1",
+    "@polymer/iron-a11y-keys-behavior": "^3.0.1",
+    "@polymer/iron-ajax": "^3.0.1",
+    "@polymer/iron-icon": "^3.0.1",
+    "@polymer/iron-iconset-svg": "^3.0.1",
+    "@polymer/iron-pages": "^3.0.1",
+    "@polymer/iron-resizable-behavior": "^3.0.1",
+    "@polymer/iron-scroll-target-behavior": "^3.0.1",
+    "@polymer/iron-selector": "^3.0.1",
+    "@polymer/paper-button": "^3.0.1",
+    "@polymer/paper-dialog": "^3.0.1",
+    "@polymer/paper-fab": "^3.0.1",
+    "@polymer/paper-icon-button": "^3.0.2",
+    "@polymer/paper-input": "^3.2.1",
+    "@polymer/paper-material": "^3.0.1",
+    "@polymer/paper-spinner": "^3.0.2",
+    "@polymer/paper-tabs": "^3.1.0",
+    "@polymer/paper-toast": "^3.0.1",
+    "@polymer/paper-toggle-button": "^3.0.1",
+    "@polymer/polymer": "^3.5.2",
+    "@vaadin/vaadin-combo-box": "^5.5.3",
+    "@vaadin/vaadin-date-picker": "^4.6.0",
+    "@vaadin/vaadin-grid": "^5.10.2"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "workbox-core": "^7.4.1",
+    "workbox-precaching": "^7.4.1",
+    "workbox-routing": "^7.4.1"
   }
 }
