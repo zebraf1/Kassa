@@ -8,7 +8,7 @@ Inventory system
 Requirements
 ------------
 
-* PHP 8.3 or 8.5 (CI covers both) with the `ctype`, `iconv`, `json`, `mbstring`, `openssl` and
+* PHP 8.3, 8.5 or 8.6 (CI covers all three) with the `ctype`, `iconv`, `json`, `mbstring`, `openssl` and
   `pdo_mysql` extensions
 * Composer 2
 * MariaDB 11.4 - production runs 11.4, and **MySQL 8 will not work**: login hashes passwords with
@@ -182,7 +182,7 @@ php bin/console doctrine:schema:drop --force --env=test
 php bin/console doctrine:schema:create --env=test
 ```
 
-The same steps run on every push and pull request against PHP 8.2 and 8.3 - see
+The same steps run on every push and pull request against PHP 8.3, 8.5 and 8.6 - see
 `.github/workflows/ci.yml`.
 
 Testing against a production dump
