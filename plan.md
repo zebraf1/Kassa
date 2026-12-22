@@ -1,4 +1,4 @@
-# PHP 8.5 migration plan
+# PHP 8.5 / 8.6 migration plan
 
 Branch: `feature/php85-migration`
 
@@ -117,7 +117,24 @@ vendor deprecations included.
 **Done when:** CI green on both 8.3 and 8.5. Verified locally (PHP 8.5 + MariaDB 11.4: 145 tests
 green); GitHub Actions not yet run.
 
+## Phase 2b - Run on PHP 8.6
+
+- [x] Scan `src/`, `tests/` and `vendor/` for constructs changed or deprecated in 8.6: nothing to
+      change in our code. In the installed packages the scan found one deprecated call,
+      `spl_object_hash()` in `doctrine/collections` `ArrayCollection::__toString()`.
+- [x] Session defaults changed in 8.6 (strict mode, HttpOnly, SameSite=Lax): no effect, Symfony
+      already sets all three.
+- [x] Add `'8.6'` to the CI matrix; README updated.
+- [ ] Confirm Zone offers PHP 8.6 for both CLI and the web vhost, with the same extensions as in
+      phase 0. If it does not yet, cut over to 8.5 and move to 8.6 later.
+
+**Done when:** CI green on 8.3, 8.5 and 8.6. Verified on GitHub Actions (PHP 8.6.1: 150 tests
+green, same deprecations as on 8.5).
+
 ## Phase 3 - Production cutover
+
+The steps below say 8.5. If Zone offers 8.6, go straight from 8.3 to 8.6 and use its 8.6 CLI binary
+instead.
 
 - [x] Make the PHP binary in `build.sh` configurable: `PHP_CLI=php85-cli ./build.sh` (defaults to
       `php83-cli`).
