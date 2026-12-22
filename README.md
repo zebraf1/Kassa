@@ -321,7 +321,12 @@ cached `index.html`, and that page asks the server for its web components polyfi
 (`/bower_components/webcomponentsjs/webcomponents-*.js`). The server answers those with a script
 that drops the old worker and its caches and reloads (`HomeController::staleFrontendAction`), so the
 page comes back as the current frontend. `Clear-Site-Data` is sent too, but Safari 12 ignores it. Cookies are kept, so a point of
-sale stays registered. The new worker also deletes any `sw-precache-*` caches left behind.
+sale stays registered.
+
+Browsers often have those polyfills in their HTTP cache and never ask for them, so the old app starts
+normally. It then finds the new worker and reloads itself once that is installed. The old worker still
+answers that reload, so the new one deletes the `sw-precache-*` caches while installing: the old worker
+then has to fetch the page from the server, which is the current frontend.
 
 Deploy a new version
 --------------------
