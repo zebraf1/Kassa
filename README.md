@@ -16,6 +16,22 @@ Requirements
 * Node.js ^20.19 or >=22.12 (Vite's minimum) - only needed to build the frontend, not to run or
   test the API
 
+### Browsers
+
+The frontend (tills and admin pages alike) needs a browser with ES2018, ES modules and native web
+components:
+
+| Browser                         | Minimum version |
+|---------------------------------|-----------------|
+| Chrome, Opera, Samsung Internet | Chrome 64       |
+| Edge                            | 79 (Chromium)   |
+| Firefox                         | 67              |
+| Safari, and any browser on iOS  | Safari 12 / iOS 12 |
+
+Not supported: Internet Explorer, the pre-Chromium Edge (12-18), and devices stuck on iOS 10 or
+older (iPhone 5/5c, iPad 2-4, iPad mini 1). There is no legacy (ES5) build, so on those the app
+does not load at all.
+
 Setting up from scratch (Windows)
 ---------------------------------
 
@@ -273,10 +289,11 @@ button are styled through their shadow parts instead (`kassa-grid-styles.js`,
 before the component they style. Combo boxes are `vaadin-combo-box-light` around a `paper-input`
 (see `kassa-combo-box.js`), which keeps the old Material look.
 
-### Browsers
+### Browser target
 
-The build targets ES2018 browsers: Chrome/Edge 79+, Firefox 67+ and Safari 12+. Internet
-Explorer 11 and the pre-Chromium Edge are not supported: there is no legacy bundle.
+The build targets ES2018 (`build.target` in `vite.config.mjs`) and has no legacy bundle; see
+[Browsers](#browsers) under Requirements for the supported versions. Raise those numbers there if
+the target changes.
 
 ### Service worker
 
