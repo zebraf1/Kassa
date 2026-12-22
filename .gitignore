@@ -1,7 +1,6 @@
 /config/parameters.*.yaml
 /build/
 /intra/
-/src/Rotalia/FrontendBundle/Resources/source/bower_components/
 /src/Rotalia/FrontendBundle/Resources/source/build/
 /composer.phar
 
