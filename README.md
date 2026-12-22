@@ -32,6 +32,20 @@ Not supported: Internet Explorer, the pre-Chromium Edge (12-18), and devices stu
 older (iPhone 5/5c, iPad 2-4, iPad mini 1). There is no legacy (ES5) build, so on those the app
 does not load at all.
 
+What that means for devices, e.g. when choosing hardware for a till:
+
+| Device              | Minimum                                                                    |
+|---------------------|----------------------------------------------------------------------------|
+| iPhone              | iPhone 5s, on iOS 12 or newer                                              |
+| iPad                | iPad Air (1st gen), iPad mini 2, iPad (5th gen) or any iPad Pro, on iOS 12 or newer |
+| Android phone/tablet | Android 5.0 with an up-to-date Chrome or Firefox. Android 4.1-4.4 works only with the Chrome app, not the built-in browser |
+| Windows PC          | Windows 7 or newer, with Chrome, Edge or Firefox. Not Windows XP or Vista: their last browsers are too old |
+| Mac                 | macOS 10.12 Sierra or newer (Safari 12), or OS X 10.9-10.11 with Chrome or Firefox |
+| Linux               | Any distribution with a current Chrome or Firefox                          |
+
+The browser on the device must be kept up to date; these are the lowest versions that work, not
+recommendations.
+
 Setting up from scratch (Windows)
 ---------------------------------
 
