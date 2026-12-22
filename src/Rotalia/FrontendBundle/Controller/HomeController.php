@@ -88,17 +88,39 @@ class HomeController extends AbstractController
      * serves the old index.html from its cache; that page then loads the HTML-imports polyfill
      * (bower_components/webcomponentsjs/webcomponents-*.js) from the network, which ends up here.
      *
-     * Clear-Site-Data drops the old worker and its cache (cookies stay, so a point of sale keeps its
-     * pos_hash) and the script reloads the page, so the next load is the current frontend straight
-     * from the server, which then registers its own worker. Without this the old page would stay
-     * blank until the new worker took over and someone reloaded the page by hand.
+     * The script drops the old worker and its caches (cookies stay, so a point of sale keeps its
+     * pos_hash) and then reloads the page, so the next load is the current frontend straight from the
+     * server, which then registers its own worker. Without this the old page would stay blank until
+     * the new worker took over and someone reloaded the page by hand. Clear-Site-Data does the same
+     * and also empties the HTTP cache, but older Safari versions ignore it, so it is only an extra.
      */
     public function staleFrontendAction(): Response
     {
         $script = <<<'JS'
             // The frontend this page belongs to has been replaced: reload to get the current one.
-            try { sessionStorage.setItem('cacheUpdate', 'true'); } catch (e) {}
-            location.reload();
+            (function () {
+                function reload() {
+                    try { sessionStorage.setItem('cacheUpdate', 'true'); } catch (e) {}
+                    location.reload();
+                }
+
+                // Without its cache the old worker fetches from the server, so the reload gets the
+                // current page even if the browser keeps that worker until the page is gone.
+                Promise.all([
+                    navigator.serviceWorker.getRegistrations().then(function (registrations) {
+                        return Promise.all(registrations.map(function (registration) {
+                            return registration.unregister();
+                        }));
+                    }),
+                    caches.keys().then(function (keys) {
+                        return Promise.all(keys.filter(function (key) {
+                            return key.indexOf('sw-precache-') === 0;
+                        }).map(function (key) {
+                            return caches.delete(key);
+                        }));
+                    })
+                ]).then(reload, reload);
+            })();
             JS;
 
         return new Response($script . "\n", Response::HTTP_OK, [

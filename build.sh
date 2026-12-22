@@ -12,12 +12,38 @@ PHP_CLI="${PHP_CLI:-php83-cli}"
 # Runs first, before composer install clears the cache (its auto-scripts) and so puts the new
 # routes live: the new build must already be in place then, or the route that sends stale
 # Polymer 2 pages a reload would also catch the old build still on disk and keep reloading them.
-# If the build fails, stop here: the running app keeps its cached routes and its old build.
+# The build goes to build/staging and replaces build/default only once it is complete, so a failed
+# build leaves the running app with its cached routes and its old build. Disk space is limited:
+# staging and the replaced build are always deleted, so only build/default stays behind.
+FRONTEND_BUILD=src/Rotalia/FrontendBundle/Resources/source/build
+
+# Clean up after a run that was interrupted; if it stopped halfway through the swap, undo that first.
+if [ ! -d "$FRONTEND_BUILD/default" ] && [ -d "$FRONTEND_BUILD/previous" ]; then
+    mv "$FRONTEND_BUILD/previous" "$FRONTEND_BUILD/default"
+fi
+rm -rf "$FRONTEND_BUILD/staging" "$FRONTEND_BUILD/previous"
+
 node -v
-if ! { npm ci --include=dev && npm run build; }; then
-    echo "Frontend build failed; nothing else was deployed." >&2
+# --outDir is relative to the Vite root, Resources/source. The service worker is written last.
+if ! { npm ci --include=dev && npm run build -- --outDir build/staging \
+    && [ -f "$FRONTEND_BUILD/staging/index.html" ] && [ -f "$FRONTEND_BUILD/staging/service-worker.js" ]; }; then
+    rm -rf "$FRONTEND_BUILD/staging"
+    echo "Frontend build failed; nothing was deployed." >&2
     exit 1
 fi
+
+if [ -d "$FRONTEND_BUILD/default" ] && ! mv "$FRONTEND_BUILD/default" "$FRONTEND_BUILD/previous"; then
+    rm -rf "$FRONTEND_BUILD/staging"
+    echo "Could not replace the frontend build; nothing was deployed." >&2
+    exit 1
+fi
+if ! mv "$FRONTEND_BUILD/staging" "$FRONTEND_BUILD/default"; then
+    [ -d "$FRONTEND_BUILD/previous" ] && mv "$FRONTEND_BUILD/previous" "$FRONTEND_BUILD/default"
+    rm -rf "$FRONTEND_BUILD/staging"
+    echo "Could not replace the frontend build; nothing was deployed." >&2
+    exit 1
+fi
+rm -rf "$FRONTEND_BUILD/previous"
 
 if which composer; then
     PHP_BIN=php

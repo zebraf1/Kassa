@@ -102,7 +102,10 @@ class HomeControllerTest extends TestCase
         $this->assertSame('application/javascript', $response->headers->get('Content-Type'));
         $this->assertSame(StaleFrontendListener::CLEAR_SITE_DATA, $response->headers->get('Clear-Site-Data'));
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
-        $this->assertStringContainsString('location.reload()', $response->getContent());
+        // Safari 12 ignores Clear-Site-Data, so the script has to clean up before it reloads.
+        $this->assertStringContainsString('registration.unregister()', $response->getContent());
+        $this->assertStringContainsString("key.indexOf('sw-precache-')", $response->getContent());
+        $this->assertStringContainsString('.then(reload, reload)', $response->getContent());
     }
 
     /**

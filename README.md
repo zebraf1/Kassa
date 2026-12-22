@@ -318,9 +318,9 @@ itself and shows "ÕKassa uuendatud".
 The Polymer 2 frontend had an sw-precache worker at the same `/service-worker.js` URL, which
 browsers replace with the new one on their next update check. Until then the old worker serves its
 cached `index.html`, and that page asks the server for its web components polyfills
-(`/bower_components/webcomponentsjs/webcomponents-*.js`). The server answers those with
-`Clear-Site-Data` and a reload (`HomeController::staleFrontendAction`), so the old worker and its
-cache are dropped and the page comes back as the current frontend. Cookies are kept, so a point of
+(`/bower_components/webcomponentsjs/webcomponents-*.js`). The server answers those with a script
+that drops the old worker and its caches and reloads (`HomeController::staleFrontendAction`), so the
+page comes back as the current frontend. `Clear-Site-Data` is sent too, but Safari 12 ignores it. Cookies are kept, so a point of
 sale stays registered. The new worker also deletes any `sw-precache-*` caches left behind.
 
 Deploy a new version
@@ -332,7 +332,9 @@ production cache and applies pending Doctrine migrations. The server needs Node.
 
 The frontend goes first on purpose: clearing the cache puts the new routes live, including the one
 that answers stale Polymer 2 pages with a reload, so the new build must already be on disk by then.
-If the frontend build fails, the script stops before touching anything else.
+It is built in `build/staging` and replaces `build/default` only when complete. If the frontend build
+fails, the script stops and the old build stays in place. `staging` and the replaced build are deleted
+on every run, so builds do not pile up on the server.
 
 ```bash
 sh build.sh

@@ -11,18 +11,23 @@
         // page runs the version that worker serves. Reloading any earlier - on "installed", say - can
         // land on the previous worker again, and a running page could then lazy-load files the server
         // no longer has.
-        if (navigator.serviceWorker.controller) {
-            let reloading = false;
-            navigator.serviceWorker.addEventListener('controllerchange', function () {
-                if (reloading) {
-                    return;
-                }
-                reloading = true;
-                console.log('SW: New or updated content is available.');
-                sessionStorage.setItem('cacheUpdate', 'true');
-                location.reload();
-            });
-        }
+        // A page that came straight from the server is claimed once by its first worker, which serves
+        // that same version: skip that one, but keep listening for the updates after it.
+        let controlled = !!navigator.serviceWorker.controller;
+        let reloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            if (!controlled) {
+                controlled = true;
+                return;
+            }
+            if (reloading) {
+                return;
+            }
+            reloading = true;
+            console.log('SW: New or updated content is available.');
+            sessionStorage.setItem('cacheUpdate', 'true');
+            location.reload();
+        });
 
         navigator.serviceWorker.register('service-worker.js').then(function (reg) {
             reg.onupdatefound = function () {
