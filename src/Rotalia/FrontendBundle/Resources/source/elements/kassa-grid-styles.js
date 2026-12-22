@@ -52,7 +52,9 @@ registerStyles('vaadin-grid', css`
         border-bottom: 1px solid var(--divider-color, rgba(0, 0, 0, 0.08));
     }
 
-    :host(:not([scrolling])) [part~="row"]:hover [part~="body-cell"] {
+    /* The details belong to the row: hovering it greys them too, as in grid 3. */
+    :host(:not([scrolling])) [part~="row"]:hover [part~="body-cell"],
+    :host(:not([scrolling])) [part~="row"]:hover [part~="details-cell"] {
         background-color: var(--paper-grey-200, #eeeeee);
     }
 
@@ -62,7 +64,6 @@ registerStyles('vaadin-grid', css`
     }
 
     [part~="details-cell"] ::slotted(vaadin-grid-cell-content) {
-        background: #fff;
         padding-bottom: 16px;
     }
 

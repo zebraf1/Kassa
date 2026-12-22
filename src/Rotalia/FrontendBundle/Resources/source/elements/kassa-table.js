@@ -213,7 +213,7 @@ Polymer({
     _onActiveItemChanged: function (event) {
         if (this.rowDetailsName !== undefined) {
             if (event.detail.value === null) {
-                this.$.table.expandedItems = [];
+                this.$.table.detailsOpenedItems = [];
                 this._set_activeItem({});
             } else {
                 this._set_activeItem({
@@ -222,7 +222,7 @@ Polymer({
                         this.$.table.notifyResize();
                     }.bind(this)
                 });
-                this.$.table.expandedItems = [event.detail.value];
+                this.$.table.detailsOpenedItems = [event.detail.value];
             }
         }
     },

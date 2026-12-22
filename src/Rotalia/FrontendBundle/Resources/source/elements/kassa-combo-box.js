@@ -27,8 +27,15 @@ const template = html`
             }
 
             vaadin-combo-box-light > paper-input {
+                /* keeps the clear and toggle buttons on one line in narrow combos */
+                white-space: nowrap;
                 --paper-input-container: {
                     padding: 0;
+                };
+                /* Lets the native input shrink, as it did in vaadin-combo-box 2, instead of the
+                   iron-input wrapper holding it at its 20-character width when the clear button appears. */
+                --paper-input-container-input: {
+                    display: contents;
                 };
             }
 
