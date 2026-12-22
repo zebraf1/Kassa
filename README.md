@@ -13,7 +13,38 @@ Requirements
 * Composer 2
 * MariaDB 11.4 - production runs 11.4, and **MySQL 8 will not work**: login hashes passwords with
   the server-side `PASSWORD()` function, which MySQL 8.0 removed
-* Node.js - only needed to build the Polymer frontend, not to run or test the API
+* Node.js ^20.19 or >=22.12 (Vite's minimum) - only needed to build the frontend, not to run or
+  test the API
+
+### Browsers
+
+The frontend (tills and admin pages alike) needs a browser with ES2018, ES modules and native web
+components:
+
+| Browser                         | Minimum version |
+|---------------------------------|-----------------|
+| Chrome, Opera, Samsung Internet | Chrome 64       |
+| Edge                            | 79 (Chromium)   |
+| Firefox                         | 67              |
+| Safari, and any browser on iOS  | Safari 12 / iOS 12 |
+
+Not supported: Internet Explorer, the pre-Chromium Edge (12-18), and devices stuck on iOS 10 or
+older (iPhone 5/5c, iPad 2-4, iPad mini 1). There is no legacy (ES5) build, so on those the app
+does not load at all.
+
+What that means for devices, e.g. when choosing hardware for a till:
+
+| Device              | Minimum                                                                    |
+|---------------------|----------------------------------------------------------------------------|
+| iPhone              | iPhone 5s, on iOS 12 or newer                                              |
+| iPad                | iPad Air (1st gen), iPad mini 2, iPad (5th gen) or any iPad Pro, on iOS 12 or newer |
+| Android phone/tablet | Android 5.0 with an up-to-date Chrome or Firefox. Android 4.1-4.4 works only with the Chrome app, not the built-in browser |
+| Windows PC          | Windows 7 or newer, with Chrome, Edge or Firefox. Not Windows XP or Vista: their last browsers are too old |
+| Mac                 | macOS 10.12 Sierra or newer (Safari 12), or OS X 10.9-10.11 with Chrome or Firefox |
+| Linux               | Any distribution with a current Chrome or Firefox                          |
+
+The browser on the device must be kept up to date; these are the lowest versions that work, not
+recommendations.
 
 Setting up from scratch (Windows)
 ---------------------------------
@@ -182,8 +213,8 @@ php bin/console doctrine:schema:drop --force --env=test
 php bin/console doctrine:schema:create --env=test
 ```
 
-The same steps run on every push and pull request against PHP 8.3, 8.5 and 8.6 - see
-`.github/workflows/ci.yml`.
+The same steps run on every push and pull request against PHP 8.3, 8.5 and 8.6, next to a job that
+builds the frontend - see `.github/workflows/ci.yml`.
 
 Testing against a production dump
 ---------------------------------
@@ -238,26 +269,77 @@ test you are debugging, otherwise the fixtures overwrite the imported rows.
 Build the frontend
 ------------------
 
-Bower installs the packages, Polymer builds the code:
+The frontend lives in `src/Rotalia/FrontendBundle/Resources/source/`: Polymer 3 elements as ES
+modules (`elements/`), built by [Vite](https://vite.dev) with the config in `vite.config.mjs` at the
+repository root. All its packages come from npm; there is no Bower and no polymer-cli any more.
 
 ```bash
-npm install
-cd src/Rotalia/FrontendBundle/Resources/source/
-bower prune
-bower install
-bower update
-polymer build
+npm ci
+npm run build
 ```
 
-`polymer-cli` 1.x predates modern Node and fails on current releases. If the build errors out,
-switch to Node 10 with [nvm-windows](https://github.com/coreybutler/nvm-windows). Neither the API
-nor the test suite needs this step.
+The build goes to `src/Rotalia/FrontendBundle/Resources/source/build/default/`, which
+`HomeController` serves at `/`. Vite puts a content hash in every file name under `assets/`, so
+those are served as cacheable forever, and `index.html` as `no-cache`. Neither the API nor the test
+suite needs this step.
+
+While working on the frontend, run Vite's dev server next to the PHP server instead of rebuilding:
+
+```bash
+php -S 127.0.0.1:8000 -t public public/index.php
+npm run dev
+```
+
+The app is then on http://localhost:5173 and reloads as you edit; `/api` requests are proxied to
+the PHP server (set `KASSA_API` to proxy elsewhere, e.g. `KASSA_API=http://127.0.0.1:8011`). The
+service worker is only registered in a production build.
+
+### Styles
+
+The elements still use Polymer's legacy API and the ShadyCSS apply shim, so `@apply` mixins such
+as `--paper-button` keep working: the paper elements read them. The Vaadin grid, date picker and
+button are styled through their shadow parts instead (`kassa-grid-styles.js`,
+`kassa-date-picker-styles.js`, `kassa-vaadin-button-style.js`), and those modules must be imported
+before the component they style. Combo boxes are `vaadin-combo-box-light` around a `paper-input`
+(see `kassa-combo-box.js`), which keeps the old Material look.
+
+### Browser target
+
+The build targets ES2018 (`build.target` in `vite.config.mjs`) and has no legacy bundle; see
+[Browsers](#browsers) under Requirements for the supported versions. Raise those numbers there if
+the target changes.
+
+### Service worker
+
+`service-worker.js` is a Workbox worker; `vite-plugin-pwa` writes the precache list into it at
+build time. A new deploy installs a new worker, which takes over at once, and the page reloads
+itself and shows "ÕKassa uuendatud".
+
+The Polymer 2 frontend had an sw-precache worker at the same `/service-worker.js` URL, which
+browsers replace with the new one on their next update check. Until then the old worker serves its
+cached `index.html`, and that page asks the server for its web components polyfills
+(`/bower_components/webcomponentsjs/webcomponents-*.js`). The server answers those with a script
+that drops the old worker and its caches and reloads (`HomeController::staleFrontendAction`), so the
+page comes back as the current frontend. `Clear-Site-Data` is sent too, but Safari 12 ignores it. Cookies are kept, so a point of
+sale stays registered.
+
+Browsers often have those polyfills in their HTTP cache and never ask for them, so the old app starts
+normally. It then finds the new worker and reloads itself once that is installed. The old worker still
+answers that reload, so the new one deletes the `sw-precache-*` caches while installing: the old worker
+then has to fetch the page from the server, which is the current frontend.
 
 Deploy a new version
 --------------------
 
-`build.sh` runs `composer install`, clears the production cache, applies pending Doctrine
-migrations and rebuilds the frontend:
+`build.sh` builds the frontend (`npm ci && npm run build`), then runs `composer install`, clears the
+production cache and applies pending Doctrine migrations. The server needs Node.js ^20.19 or
+>=22.12 and npm.
+
+The frontend goes first on purpose: clearing the cache puts the new routes live, including the one
+that answers stale Polymer 2 pages with a reload, so the new build must already be on disk by then.
+It is built in `build/staging` and replaces `build/default` only when complete. If the frontend build
+fails, the script stops and the old build stays in place. `staging` and the replaced build are deleted
+on every run, so builds do not pile up on the server.
 
 ```bash
 sh build.sh

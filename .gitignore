@@ -1,8 +1,9 @@
 /config/parameters.*.yaml
 /build/
 /intra/
-/src/Rotalia/FrontendBundle/Resources/source/bower_components/
 /src/Rotalia/FrontendBundle/Resources/source/build/
+# Left over from the Bower-based frontend on machines that built it; nothing uses it any more.
+/src/Rotalia/FrontendBundle/Resources/source/bower_components/
 /composer.phar
 
 # Database dumps - these contain real member data, never commit them

@@ -59,7 +59,7 @@ composer audit
 
 ## 4. Update `build.sh`
 
-In [`build.sh`](build.sh) the default binary is still the 8.3 one (line ~20):
+In [`build.sh`](build.sh) the default binary is still the 8.3 one (line ~61):
 
 ```sh
 PHP_BIN="${PHP_CLI:-php85-cli}"
@@ -74,7 +74,7 @@ In [`README.md`](README.md):
 
 - **Requirements (line ~11):** `PHP 8.3, 8.5 or 8.6 (CI covers all three)` → `PHP 8.5 or 8.6 (CI covers both)`.
 - **Install example (line ~34):** `winget install --id PHP.PHP.8.3` → `PHP.PHP.8.5`.
-- **CI section (line ~185):** *"against PHP 8.3, 8.5 and 8.6"* → *"against PHP 8.5 and 8.6"*.
+- **CI section (line ~216):** *"against PHP 8.3, 8.5 and 8.6"* → *"against PHP 8.5 and 8.6"*.
 
 ## 6. Verify locally
 
@@ -103,7 +103,7 @@ git commit -m "Drop PHP 8.3: CI, platform and docs now target 8.5 and 8.6"
 git push
 ```
 
-Then check the PR — CI should now show only the `PHPUnit (PHP 8.5)` and `PHPUnit (PHP 8.6)` checks.
+Then check the PR — CI should now show `PHPUnit (PHP 8.5)`, `PHPUnit (PHP 8.6)` and `Frontend build`, with no 8.3 check.
 
 ---
 
