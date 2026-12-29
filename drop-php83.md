@@ -59,7 +59,7 @@ composer audit
 
 ## 4. Update `build.sh`
 
-In [`build.sh`](build.sh) the default binary is still the 8.3 one (line ~61):
+In [`build.sh`](build.sh) the default binary is still the 8.3 one (line ~21):
 
 ```sh
 PHP_BIN="${PHP_CLI:-php85-cli}"
@@ -73,7 +73,9 @@ Change the default from `php83-cli` to `php85-cli`, and reword the comment at th
 In [`README.md`](README.md):
 
 - **Requirements (line ~11):** `PHP 8.3, 8.5 or 8.6 (CI covers all three)` → `PHP 8.5 or 8.6 (CI covers both)`.
-- **Install example (line ~34):** `winget install --id PHP.PHP.8.3` → `PHP.PHP.8.5`.
+- **Install example (line ~65):** `winget install --id PHP.PHP.8.3` → `PHP.PHP.8.5`.
+- **Deploy section (line ~360):** the default CLI binary `php83-cli` → `php85-cli`, and drop
+  `PHP_CLI=php85-cli` from the example command.
 - **CI section (line ~216):** *"against PHP 8.3, 8.5 and 8.6"* → *"against PHP 8.5 and 8.6"*.
 
 ## 6. Verify locally

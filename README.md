@@ -331,9 +331,37 @@ then has to fetch the page from the server, which is the current frontend.
 Deploy a new version
 --------------------
 
-`build.sh` builds the frontend (`npm ci && npm run build`), then runs `composer install`, clears the
-production cache and applies pending Doctrine migrations. The server needs Node.js ^20.19 or
->=22.12 and npm.
+### What the server needs
+
+* PHP and MariaDB as listed under [Requirements](#requirements). The command-line PHP needs the
+  `dom`, `xml`, `xmlwriter` and `tokenizer` extensions as well, which most PHP builds include:
+  `build.sh` also installs the development packages, and PHPUnit requires them.
+* Node.js ^20.19 or >=22.12 with npm, for the user that runs `build.sh`. The frontend is built on the
+  server; `node_modules/` takes about 120 MB and stays there between deploys.
+* Composer 2, either on the `PATH` or as `composer.phar` in the directory above the repository.
+* The web server's document root set to `public/`. On Apache, `public/.htaccess` does the
+  rewriting, which needs `mod_rewrite` and `AllowOverride` enabled.
+* `.env.local` with `APP_ENV=prod` and the production `DATABASE_URL`, `APP_SECRET` and
+  `CORS_ALLOW_ORIGIN`. `APP_ENV` matters: the committed `.env` defaults to `dev`, which would run
+  the site in debug mode.
+
+### Deploying
+
+Back up the database if the new version contains migrations: `build.sh` applies them without asking.
+Then update the code and run the script from the repository root:
+
+```bash
+git pull
+PHP_CLI=php85-cli sh build.sh
+```
+
+`PHP_CLI` is the command-line PHP used for Composer, the cache and the migrations. It must be the same
+version as the web server's PHP, because the production cache is compiled with it. Without it the
+script uses `php` when Composer is on the `PATH`, and `php83-cli` otherwise.
+
+The script first checks that PHP and Composer can be found. It then builds the frontend (`npm ci` and
+`npm run build`), runs `composer install`, prints the PHP version, clears the production cache and
+applies pending Doctrine migrations.
 
 The frontend goes first on purpose: clearing the cache puts the new routes live, including the one
 that answers stale Polymer 2 pages with a reload, so the new build must already be on disk by then.
@@ -341,9 +369,22 @@ It is built in `build/staging` and replaces `build/default` only when complete. 
 fails, the script stops and the old build stays in place. `staging` and the replaced build are deleted
 on every run, so builds do not pile up on the server.
 
-```bash
-sh build.sh
-```
+The script stops at the first step that fails, says which one it was and exits with an error, so
+migrations never run after a failed `composer install` or cache clear. Stopping does not undo the
+steps before it: once the frontend is built, the new version is partly in place and the site may be
+broken until you fix the cause and run the script again. If a migration fails, check the database
+first.
+
+When it finishes, check that:
+
+* the printed PHP version is the one the web server runs;
+* `<php> bin/console doctrine:migrations:status --env=prod` shows no new migrations, where `<php>` is
+  the same binary as above;
+* the site loads and you can log in. A browser that had the old version open reloads itself.
+
+The first deploy of the Vite frontend leaves the old Bower packages behind. Nothing uses
+`src/Rotalia/FrontendBundle/Resources/source/bower_components/` any more, so it can be deleted from
+the server to free space.
 
 Other useful commands
 ---------------------

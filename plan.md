@@ -141,9 +141,16 @@ instead.
 - [x] `build.sh` runs `cache:clear` and migrations with `$PHP_CLI` too (they used plain `php`, so
       the prod cache could be compiled by a different PHP than the vhost runs), and prints the
       PHP version it uses.
+- [ ] Confirm the Zone server has Node.js ^20.19 or >=22.12 with npm (`node -v`, `npm -v`):
+      `build.sh` now builds the frontend with Vite and stops if that fails.
+- [ ] Check that `.env.local` on the server sets `APP_ENV=prod` (see "Deploy a new version" in the
+      README).
+- [ ] Back up the production database: `build.sh` applies pending migrations.
 - [ ] Switch the Zone web vhost to PHP 8.5.
 - [ ] Deploy with `PHP_CLI=php85-cli sh build.sh` and check the version line it prints is 8.5
       (the prod cache must be compiled on 8.5; the old one was compiled on 8.3).
+- [ ] Smoke test the new frontend: open the site in a browser that last ran the Polymer 2 version
+      and check it reloads into the new one, and that a till stays registered.
 - [ ] Smoke test: log in with an existing user (password hash path), product list, credit
       nettings, economy report (majandusaruanne).
 - [ ] Smoke test the merged fixes: log in with "Pea mind meeles" on and check the session
