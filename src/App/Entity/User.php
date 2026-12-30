@@ -181,6 +181,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Passwor
         return array_unique($roles);
     }
 
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
     }

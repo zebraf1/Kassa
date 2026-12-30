@@ -105,7 +105,7 @@ class TransfersController extends DefaultController
             $query->andWhere('t.createdAt < :dateUntil')->setParameter('dateUntil', $until);
         }
 
-        $query->orderBy('t.createdAt', 'DESC');
+        $query->orderBy('t.createdAt', \SortDirection::Descending);
 
         $contentRange = $this->limitQuery($query, $limit, $offset);
 

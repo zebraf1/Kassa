@@ -33,6 +33,10 @@ class ControllerTestCase extends WebTestCase
 
         /** @var UserRepository $userRepository */
         $userRepository = static::getContainer()->get(UserRepository::class);
+        // Right after the fixtures load, the identity map still holds the User they created, whose
+        // userRights collection was never filled in (fixtures set only UserRight::$user), so it
+        // would have no admin roles. Load the user afresh from the database instead.
+        static::getContainer()->get('doctrine')->getManager()->clear();
         $testUser = $userRepository->findOneBy(['username' => $username]);
         $this->assertNotNull($testUser);
         // simulate $testUser being logged in

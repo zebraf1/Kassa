@@ -35,7 +35,7 @@ class ReportRowRepository extends ServiceEntityRepository
             ->setParameter('productId', $productId)
             ->setParameter('type', Report::TYPE_UPDATE)
             ->setParameter('conventId', $conventId)
-            ->orderBy('r.createdAt', 'DESC')
+            ->orderBy('r.createdAt', \SortDirection::Descending)
         ;
 
         if ($dateUntil !== null) {

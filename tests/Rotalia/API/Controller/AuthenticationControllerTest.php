@@ -4,6 +4,7 @@ namespace Tests\Rotalia\API\Controller;
 
 use App\Entity\PointOfSale;
 use App\Entity\User;
+use Doctrine\DBAL\Exception\DriverException;
 use Hautelook\AliceBundle\PhpUnit\RefreshDatabaseTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Rotalia\API\Controller\AuthenticationController;
@@ -26,6 +27,9 @@ class AuthenticationControllerTest extends ControllerTestCase
 {
     use EntityManagerAwareTestCase;
     use RefreshDatabaseTrait;
+
+    /** MySQL/MariaDB error ER_SP_DOES_NOT_EXIST. */
+    private const ERROR_FUNCTION_DOES_NOT_EXIST = 1305;
 
     public function testCheckUnauthorized(): void
     {
@@ -108,6 +112,43 @@ class AuthenticationControllerTest extends ControllerTestCase
             'message' => 'Vale kasutaja/parool',
             'status' => JSendResponse::JSEND_STATUS_FAIL,
         ]);
+    }
+
+    public function testJsonLoginMigratesOldPasswordHash(): void
+    {
+        // Legacy account hashed with OLD_PASSWORD(). MariaDB (production, CI) still provides the
+        // function; MySQL removed it in 5.7.5, and without it such an account cannot log in at all.
+        $connection = $this->entityManager->getConnection();
+        try {
+            $oldHash = $connection->fetchOne("SELECT OLD_PASSWORD('test123')");
+        } catch (DriverException $e) {
+            if ($e->getCode() !== self::ERROR_FUNCTION_DOES_NOT_EXIST) {
+                throw $e;
+            }
+            self::markTestSkipped('The database has no OLD_PASSWORD() function; run the tests on MariaDB to cover this.');
+        }
+        $connection->executeStatement(
+            "UPDATE users SET plugin = 'mysql_old_password', password = ? WHERE username = 'user1'",
+            [$oldHash]
+        );
+        // Right after the fixtures load, Doctrine still holds user1 with its old credentials, and the
+        // login would use those instead of the row updated above.
+        $this->entityManager->clear();
+        $usersBefore = (int) $connection->fetchOne('SELECT COUNT(*) FROM users');
+
+        self::$client->jsonRequest('POST', '/api/authentication', [
+            'username' => 'user1',
+            'password' => 'test123',
+        ]);
+        self::assertResponseStatusCodeSame(Response::HTTP_OK);
+
+        $row = $connection->fetchAssociative(
+            "SELECT plugin, password, PASSWORD('test123') AS native FROM users WHERE username = 'user1'"
+        );
+        $this->assertSame(User::PLUGIN_NATIVE_PASSWORD, $row['plugin']);
+        $this->assertSame($row['native'], $row['password']);
+        // The upgrade updates this account only; no other user row is written.
+        $this->assertSame($usersBefore, (int) $connection->fetchOne('SELECT COUNT(*) FROM users'));
     }
 
     public function testJsonLoginRefusedWhenMemberIsMissing(): void

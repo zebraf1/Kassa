@@ -33,7 +33,7 @@ class ProductRepository extends ServiceEntityRepository
             ->addSelect('COALESCE(seqInfo.seq, p.seq) AS HIDDEN sortSeq')
             ->leftJoin('p.productInfos', 'seqInfo', Join::WITH, 'seqInfo.conventId = :seqConventId')
             ->setParameter('seqConventId', $conventId)
-            ->addOrderBy('sortSeq', 'ASC')
+            ->addOrderBy('sortSeq', \SortDirection::Ascending)
         ;
     }
 }

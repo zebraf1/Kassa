@@ -6,6 +6,14 @@ rotalia_frontend_homepage:
         extension: "html"
     }
 
+# The Polymer 2 frontend's polyfills: requested only by a stale cached copy of that frontend, which
+# this answer clears (see HomeController::staleFrontendAction). Must come before the catch-all below.
+rotalia_frontend_stale_polyfill:
+  path: /bower_components/webcomponentsjs/{fname}.js
+  controller: Rotalia\FrontendBundle\Controller\HomeController::staleFrontendAction
+  requirements:
+    fname: webcomponents-[a-z-]+
+
 rotalia_frontend_common:
   path: /{fname}.{extension}
   controller: Rotalia\FrontendBundle\Controller\HomeController::indexAction
